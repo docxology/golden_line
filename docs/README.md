@@ -14,6 +14,7 @@ Golden Line is a small, inspectable directional instrument. The registry is in
 
 - [architecture.md](architecture.md) — module map, the staged reporting flow,
   the descriptive-analysis layer, and digest semantics.
+- [Documentation assets](assets/README.md) — the repository's cover illustration and record-flow diagram.
 - [invariants.md](invariants.md) — the seven structural checks and their
   proof-of-detection tests.
 - [development.md](development.md) — commands for tests, registry check, and
@@ -25,10 +26,6 @@ Golden Line is a small, inspectable directional instrument. The registry is in
 - [Dated review records](reviews/README.md) — the October disposition and its release evidence.
 - [publication.md](publication.md) — citation instructions, DOI policy, and
   pre-publication checklist.
-- [releases/v0.4.0.md](releases/v0.4.0.md) — release packet for version 0.4.0.
-- [releases/v0.5.0.md](releases/v0.5.0.md) — October review dispositions and release evidence.
-- [releases/v0.6.0.md](releases/v0.6.0.md) — retained intake-custody and working-source minor-release packet.
-- [releases/v0.6.1.md](releases/v0.6.1.md) — retained Python 3.10 compatibility correction.
 
 The founding four describe the origin; current membership belongs to the
 [Line Set declaration](https://github.com/docxology/line_set). Copper's dimensioned
