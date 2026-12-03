@@ -22,6 +22,7 @@ Golden Line is a small, inspectable directional instrument. The registry is in
   contract, status semantics, and publication artifact gate.
 - [correspondence.md](correspondence.md) — design reviews received and what
   this repository adopted, deferred, or declined in response.
+- [Dated review records](reviews/README.md) — the October disposition and its release evidence.
 - [publication.md](publication.md) — citation instructions, DOI policy, and
   pre-publication checklist.
 - [releases/v0.4.0.md](releases/v0.4.0.md) — release packet for version 0.4.0.
