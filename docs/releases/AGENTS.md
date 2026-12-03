@@ -1,5 +1,12 @@
-# `releases/` — agent notes
+# Maintain Golden Line release records
 
-Release notes for golden_line — one dated markdown file per released version (e.g. `v0.4.0.md`). Write a new file per release rather than editing history; keep claims consistent with the project's CITATION.cff and changelog.
+Add a dated packet for a new release and link it from the [index](README.md).
+Keep the release's evidence tied to the revision and checks that produced it.
+Check current claims against the [citation metadata](../../CITATION.cff) and the
+[changelog](../../CHANGELOG.md).
 
-Regenerate via the canonical pipeline; see the project root [README.md](../../README.md) and [AGENTS.md](../../AGENTS.md).
+Preserve previously released packets and the bytes and wording of the
+[legacy manuscript snapshot](README.md#retained-manuscript-snapshot). Use the
+[publication guide](../publication.md) and
+[pinned Template render recipe](../development.md#rendering-the-manuscript-external-toolchain)
+to prepare evidence for a new edition.
