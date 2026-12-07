@@ -1,5 +1,7 @@
 # Golden Line
 
+**Publication:** Golden Line — Daniel Ari Friedman. Archived on Zenodo: [10.5281/zenodo.24069424](https://doi.org/10.5281/zenodo.24069424) · [Cite this work](CITATION.cff)
+
 Golden Line is the aspirational thread of the founding four. Current membership
 belongs to the [Line Set declaration](https://github.com/docxology/line_set). It
 asks what a project is worth reaching toward over a longer horizon, then
