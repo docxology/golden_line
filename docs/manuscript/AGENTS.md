@@ -6,6 +6,8 @@ and cover-asset reference surface for this project.
 ## Files
 
 - `00_abstract.md` through `06_conclusion.md` hold the ordered manuscript sections: `00_abstract.md`, `01_introduction.md`, `01b_line_set_relationship.md`, `02_method.md`, `02a_formalism.md`, `02b_scholarship.md`, `02c_evidence_protocol.md`, `03_aspirations.md`, `04_examples.md`, `04a_batch_reading.md`, `05_limits.md`, `06_conclusion.md`, and `99_references.md`.
+- [`MANUSCRIPT_STATUS.md`](MANUSCRIPT_STATUS.md) records the scope of the
+  canonical manuscript and identifies the preserved historical formalism.
 - `config.yaml` is the live docs/manuscript/render configuration.
 - `config.yaml.example` is the standalone shape example for that configuration.
 - `preamble.md` carries the shared preamble text.
