@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 import subprocess
 from pathlib import Path
 
@@ -21,6 +22,11 @@ from golden_line.serialization import canonical_registry, registry_digest
 from golden_line.version import REGISTRY_VERSION
 
 ROOT = PROJECT_ROOT
+
+FIGURE_EMBED_RE = re.compile(
+    r"!\[[^\]]*\]\(\s*(?:<([^>]+)>|([^)\s]+))"
+    r"(?:\s+[\"'][^\"']*[\"'])?\s*\)\s*\{#(?P<label>[^\s}]+)"
+)
 
 
 def check_artifacts(project_root: Path | None = None) -> list[str]:
@@ -114,6 +120,10 @@ def check_artifacts(project_root: Path | None = None) -> list[str]:
         )
     except (OSError, UnicodeError) as exc:
         return issues + [f"manuscript is unreadable: {exc}"]
+    embeds: dict[str, list[str]] = {}
+    for match in FIGURE_EMBED_RE.finditer(manuscript_text):
+        target = match.group(1) or match.group(2)
+        embeds.setdefault(match.group("label"), []).append(target)
     described = {label: (caption, alt) for _, label, _, caption, alt in FIGURES}
     builders = {f"{name}.png": (label, builder) for name, label, builder, *_ in FIGURES}
     for record in records:
@@ -140,9 +150,17 @@ def check_artifacts(project_root: Path | None = None) -> list[str]:
             issues.append(f"missing generated SVG: {filename[:-4]}.svg")
         # An anchor and a prose cross-reference are separate obligations. The
         # anchor alone satisfies a bare substring test, so a numbered float the
-        # text never points at would otherwise pass unnoticed.
-        if f"{{#{label}" not in manuscript_text:
+        # text never points at would otherwise pass unnoticed. The anchor must
+        # also be attached to the image built for this label rather than merely
+        # present somewhere in the manuscript.
+        targets = embeds.get(label, [])
+        if not targets:
             issues.append(f"figure label is not embedded by the manuscript: {label}")
+        for target in targets:
+            if Path(target).stem != Path(filename).stem:
+                issues.append(
+                    f"figure label is bound to a different image: {label} -> {target}"
+                )
         if f"@{label}" not in manuscript_text:
             issues.append(f"figure label has no prose cross-reference: {label}")
         if record.get("generated_by") != BUILD_PROVENANCE:
