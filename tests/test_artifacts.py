@@ -194,6 +194,30 @@ def test_golden_registry_schema_mismatch_is_reported(tmp_path: Path) -> None:
     ]
 
 
+def test_correct_figure_bindings_pass(tmp_path: Path) -> None:
+    root = _artifact_root(tmp_path)
+    assert check_artifacts(root) == []
+
+
+def test_swapped_figure_images_are_reported(tmp_path: Path) -> None:
+    root = _artifact_root(tmp_path)
+    names = [name for name, *_ in FIGURES]
+    body = " ".join(
+        f"![caption](../output/figures/{names[(i + 1) % len(names)]}.png)"
+        f"{{#{label} width=95%}} see [@{label}]"
+        for i, (_name, label, *_rest) in enumerate(FIGURES)
+    )
+    (root / "manuscript" / "00_test.md").write_text(body, encoding="utf-8")
+    issues = check_artifacts(root)
+    assert len(issues) == len(FIGURES)
+    for i, (_name, label, *_rest) in enumerate(FIGURES):
+        swapped = names[(i + 1) % len(names)]
+        assert (
+            f"figure label is bound to a different image: "
+            f"{label} -> ../output/figures/{swapped}.png"
+        ) in issues
+
+
 def test_unexpected_generated_by_is_reported(tmp_path: Path) -> None:
     root = _artifact_root(tmp_path)
     payload = _load_json(_figure_registry_path(root))
