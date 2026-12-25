@@ -31,7 +31,8 @@ needs the tool too.
 
 The figure builder writes thirteen SVG/PNG pairs, the source-derived registry
 snapshot, and a provenance-bearing figure registry under `output/figures/`.
-The figure registry uses metadata schema `2.0`: every figure carries its
+Before writing, it removes unexpected `*.png` and `*.svg` files left by an
+earlier revision. The figure registry uses metadata schema `2.0`: every figure carries its
 authored `alt_text`, distinct from its caption. There is no serialized `alt`
 alias or caption fallback. The artifact gate checks the authored description,
 so legacy-only, absent, or changed alternative text requires regeneration.
@@ -44,7 +45,10 @@ Five of the thirteen — `signal_inventory`, `horizon_bands`,
 `check_artifacts.py` must pass after generation; it fails if a figure is stale,
 missing, associated with the wrong registry digest, carrying a hand-edited
 caption, embedded without a prose cross-reference, or cross-referenced without
-being embedded.
+being embedded. Each manuscript embed is resolved relative to the file it came
+from and must target the generated figure's path inside `output/figures/`; a
+target outside that directory, a URL, a different figure, or a missing file is
+reported.
 
 The gate also validates exact manifest cardinality, filename/label pairing,
 safe basenames and path containment, SVG bytes replayed from source, PNG bytes
@@ -76,6 +80,11 @@ with a locked dependency resolution and archives evidence keyed by source SHA,
 including failed runs. A fresh checkout needs only this repository, uv, and
 librsvg for local validation. Coverage measures exercised code, not semantic
 completeness or the truth of observations.
+
+Before each release, verify the workflow is still `active` and that `main`
+requires its matrix checks; a manually disabled workflow silently skips the
+documented gate. The publication-readiness audit in
+[`docs/publication.md`](publication.md) carries the commands.
 
 The release-evidence regression snapshots current working source into a clean
 temporary Git repository with its own package environment and import path, then

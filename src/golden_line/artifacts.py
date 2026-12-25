@@ -7,6 +7,7 @@ import json
 import re
 import subprocess
 from pathlib import Path
+from urllib.parse import urlsplit
 
 from golden_line.figures import (
     BUILD_PROVENANCE,
@@ -107,23 +108,24 @@ def check_artifacts(project_root: Path | None = None) -> list[str]:
             "renderer provenance differs from the current toolchain; rebuild required"
         )
 
+    manuscript_dir = (
+        root / "docs" / "manuscript"
+        if (root / "docs" / "manuscript").is_dir()
+        else root / "manuscript"
+    )
+    manuscript_paths = sorted(manuscript_dir.glob("*.md"))
     try:
-        manuscript_text = "\n".join(
-            path.read_text(encoding="utf-8")
-            for path in sorted(
-                (
-                    root / "docs" / "manuscript"
-                    if (root / "docs" / "manuscript").is_dir()
-                    else root / "manuscript"
-                ).glob("*.md")
-            )
-        )
+        manuscript_texts = {
+            path: path.read_text(encoding="utf-8") for path in manuscript_paths
+        }
     except (OSError, UnicodeError) as exc:
         return issues + [f"manuscript is unreadable: {exc}"]
-    embeds: dict[str, list[str]] = {}
-    for match in FIGURE_EMBED_RE.finditer(manuscript_text):
-        target = match.group(1) or match.group(2)
-        embeds.setdefault(match.group("label"), []).append(target)
+    manuscript_text = "\n".join(manuscript_texts.values())
+    embeds: dict[str, list[tuple[Path, str]]] = {}
+    for source, text in manuscript_texts.items():
+        for match in FIGURE_EMBED_RE.finditer(text):
+            target = match.group(1) or match.group(2)
+            embeds.setdefault(match.group("label"), []).append((source, target))
     described = {label: (caption, alt) for _, label, _, caption, alt in FIGURES}
     builders = {f"{name}.png": (label, builder) for name, label, builder, *_ in FIGURES}
     for record in records:
@@ -156,11 +158,29 @@ def check_artifacts(project_root: Path | None = None) -> list[str]:
         targets = embeds.get(label, [])
         if not targets:
             issues.append(f"figure label is not embedded by the manuscript: {label}")
-        for target in targets:
-            if Path(target).stem != Path(filename).stem:
+        expected_target = (figure_dir / filename).resolve()
+        for source, target in targets:
+            target_url = urlsplit(target)
+            if target_url.scheme or target_url.netloc:
                 issues.append(
-                    f"figure label is bound to a different image: {label} -> {target}"
+                    f"figure embed target is not a generated figure: {label} -> {target}"
                 )
+                continue
+            resolved_target = (source.parent / target).resolve()
+            if resolved_target != expected_target:
+                if resolved_target.parent != figure_dir.resolve():
+                    issues.append(
+                        f"figure embed target is not a generated figure: "
+                        f"{label} -> {target}"
+                    )
+                else:
+                    issues.append(
+                        f"figure label is bound to a different image: "
+                        f"{label} -> {target}"
+                    )
+                continue
+            if not resolved_target.is_file():
+                issues.append(f"figure embed target is missing: {label} -> {target}")
         if f"@{label}" not in manuscript_text:
             issues.append(f"figure label has no prose cross-reference: {label}")
         if record.get("generated_by") != BUILD_PROVENANCE:

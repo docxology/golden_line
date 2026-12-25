@@ -15,7 +15,7 @@ def built_artifacts(tmp_path_factory):
     (root / "manuscript").mkdir()
     (root / "manuscript" / "figures.md").write_text(
         " ".join(
-            f"![figure]({name}.png){{#{label}}} [@{label}]"
+            f"![figure](../output/figures/{name}.png){{#{label}}} [@{label}]"
             for name, label, *_ in FIGURES
         )
     )
