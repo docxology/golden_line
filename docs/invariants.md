@@ -10,10 +10,10 @@ and `registry_sound()` collapses it to a boolean.
 | Check | What breakage it detects |
 | --- | --- |
 | `distinct_aspiration_ids` | Duplicate ids, which would make findings ambiguous. |
-| `fields_populated` | Blank `id`, `title`, `thread`, or `horizon` text. |
+| `fields_populated` | Blank or non-scalar Unicode `id`, `title`, `thread`, or `horizon` text. |
 | `reachable_statuses` | An aspiration with no markers (can never read `TOWARD`) or no counter-signals (can never read `DRIFTING`) — a status silently unreachable while the registry still looks populated. |
 | `signal_disjointness` | A token listed as both marker and counter-signal, which would read as movement toward and away at once. |
-| `signal_text` | Blank or non-string signal tokens planted through `dataclasses.replace`, which dataclasses do not type-check. |
+| `signal_text` | Blank, non-string, or non-scalar Unicode signal tokens planted through `dataclasses.replace`, which dataclasses do not type-check. |
 | `signal_uniqueness` | Repeated marker or counter-signal declarations that would overstate one token's reachability. |
 | `digest_stability` | A canonical form that no longer serializes, or a digest that depends on registry order. |
 

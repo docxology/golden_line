@@ -26,6 +26,8 @@
 - Validate staleness controls before temporal sweeps, including empty age
   sequences, instead of letting an empty sweep bypass the evaluator's control
   admission. Valid empty sweeps still return an empty trajectory.
+- Require Python 3.11 or newer, matching the CI matrix, and relock the
+  development environment without dependency version changes.
 
 ## 0.6.2 — 2026-11-08
 

@@ -29,6 +29,8 @@
     {"identifier": "https://github.com/docxology/blue_line", "relation": "references", "scheme": "url"},
     {"identifier": "https://github.com/docxology/violet_line", "relation": "references", "scheme": "url"},
     {"identifier": "https://github.com/docxology/silver_line", "relation": "references", "scheme": "url"},
+    {"identifier": "https://github.com/docxology/copper_line", "relation": "references", "scheme": "url"},
+    {"identifier": "https://github.com/docxology/iron_line", "relation": "references", "scheme": "url"},
     {
       "identifier": "https://github.com/docxology/golden_line",
       "relation": "isSupplementTo",
@@ -36,17 +38,17 @@
     },
     {
       "identifier": "https://github.com/docxology/red_line",
-      "relation": "isPartOf",
+      "relation": "references",
       "scheme": "url"
     },
     {
       "identifier": "https://github.com/docxology/black_line",
-      "relation": "isPartOf",
+      "relation": "references",
       "scheme": "url"
     },
     {
       "identifier": "https://github.com/docxology/white_line",
-      "relation": "isPartOf",
+      "relation": "references",
       "scheme": "url"
     },
     {
@@ -60,27 +62,12 @@
       "scheme": "url"
     },
     {
-      "identifier": "10.5281/zenodo.21754236",
-      "relation": "cites",
-      "scheme": "doi"
-    },
-    {
       "identifier": "10.5281/zenodo.21754240",
       "relation": "cites",
       "scheme": "doi"
     },
     {
       "identifier": "10.5281/zenodo.21754242",
-      "relation": "cites",
-      "scheme": "doi"
-    },
-    {
-      "identifier": "10.5281/zenodo.21754244",
-      "relation": "cites",
-      "scheme": "doi"
-    },
-    {
-      "identifier": "10.5281/zenodo.21754246",
       "relation": "cites",
       "scheme": "doi"
     },
@@ -100,5 +87,5 @@
       "scheme": "doi"
     }
   ],
-  "notes": "Current membership belongs to https://github.com/docxology/line_set; the founding four are historical origin. Copper resource quantities are not aspiration priorities or proof of fair allocation; Iron recorded recovery target comparisons are not aspirational progress or promises of future recovery. Violet, Copper, and Iron sources are access-controlled; membership is not access. Known sibling DOIs are retained historical identities. Previously verified source archive: 0.6.2, DOI 10.5281/zenodo.24069424; identifies that source ZIP only, not a standalone manuscript. DOI 10.5281/zenodo.22833506 identifies historical edition 0.4.1. This metadata cites later source through its repository until that exact edition/object is independently verified."
+  "notes": "Current membership belongs to https://github.com/docxology/line_set; the founding four are historical origin. Copper resource quantities are not aspiration priorities or proof of fair allocation; Iron recorded recovery target comparisons are not aspirational progress or promises of future recovery. Violet Line, Copper Line, and Iron Line each publish a public repository; membership is not installation. Historical Golden Line references: previously verified source archive 0.6.2, DOI 10.5281/zenodo.24069424, identifies that source ZIP only and not a standalone manuscript; DOI 10.5281/zenodo.22833506 identifies historical edition 0.4.1. This metadata cites later source through its repository until that exact edition/object is independently verified."
 }

@@ -48,7 +48,8 @@ caption, embedded without a prose cross-reference, or cross-referenced without
 being embedded. Each manuscript embed is resolved relative to the file it came
 from and must target the generated figure's path inside `output/figures/`; a
 target outside that directory, a URL, a different figure, or a missing file is
-reported.
+reported. Unexpected or unlabeled manuscript embeds are rejected, and prose
+cross-references are checked outside fenced code with identifier boundaries.
 
 The gate also validates exact manifest cardinality, filename/label pairing,
 safe basenames and path containment, SVG bytes replayed from source, PNG bytes
@@ -61,8 +62,13 @@ establish source consistency and byte integrity, not visual quality or truth.
 ## Release evidence and CI
 
 `uv run python -m golden_line.release_evidence` executes the complete local
-surface and writes `output/evidence/manifest.json` and per-command logs. It
-records source commit, dirty state, current source-file and aggregate SHA-256
+surface and writes `output/evidence/manifest.json`, per-command logs, and the
+coverage report `output/evidence/coverage.json`. Pass `--output <dir>` to place
+the manifest, logs, and coverage report under another destination; the
+coverage path resolves under that destination and leaves the default location
+untouched. `output/` is ignored local output, so these receipts are not tracked
+historical release packets. It records source commit, dirty state, current
+source-file and aggregate SHA-256
 bindings, Python runtime, lock digest, renderer identity, registry digest, and
 artifact hashes. The working-source binding identifies uncommitted bytes without
 claiming a clean revision. Every failed exit status is retained and prevents
@@ -99,7 +105,10 @@ exercised pytest. The original checkout is neither committed nor modified.
 `output/figures/` and `data/formalism_claim_ledger.json` are current generated
 artifacts. Refresh them with `uv run python scripts/build_figures.py` and
 `uv run python scripts/gen_formalism_ledger.py`; do not edit their bytes by hand.
-The figure build requires librsvg as described above.
+The figure build requires librsvg as described above. `output/evidence/` is
+ignored local output from the release-evidence runner: its manifest, logs, and
+coverage report may be refreshed by a local run and are not tracked historical
+receipts.
 
 `docs/releases/v0.4.0.md`, `docs/releases/v0.5.0.md`,
 `docs/releases/v0.6.0.md`, `docs/releases/v0.6.1.md`, and `docs/reviews/2026-10-20.md` are historical

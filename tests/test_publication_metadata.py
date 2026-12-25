@@ -6,6 +6,8 @@ import json
 import re
 from pathlib import Path
 
+import yaml
+
 from golden_line import __version__
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -24,9 +26,12 @@ SIBLINGS = (
     "blue_line",
     "violet_line",
     "silver_line",
+    "copper_line",
+    "iron_line",
     "line_set",
     "witness_register",
 )
+PUBLICATION = ROOT / "docs" / "publication.md"
 
 
 def _config_paper_version() -> str:
@@ -75,11 +80,94 @@ def test_the_citation_names_this_repository_exactly() -> None:
 def test_retained_citation_cohort_uses_exact_repository_urls() -> None:
     citation = CITATION.read_text(encoding="utf-8")
     zenodo = json.loads(ZENODO.read_text(encoding="utf-8"))
+    publication = PUBLICATION.read_text(encoding="utf-8")
     identifiers = {item["identifier"] for item in zenodo["related_identifiers"]}
     for sibling in SIBLINGS:
         url = f"https://github.com/docxology/{sibling}"
         assert f'repository-code: "{url}"' in citation, sibling
         assert url in identifiers, sibling
+        assert url in publication, sibling
+
+
+def test_zenodo_url_relations_are_canonical() -> None:
+    zenodo = json.loads(ZENODO.read_text(encoding="utf-8"))
+    by_url = {
+        item["identifier"]: item["relation"]
+        for item in zenodo["related_identifiers"]
+        if item["scheme"] == "url"
+    }
+    self_url = f"https://github.com/docxology/{SELF}"
+    assert by_url.pop(self_url) == "isSupplementTo"
+    expected = {
+        f"https://github.com/docxology/{sibling}": (
+            "isPartOf" if sibling == "line_set" else "references"
+        )
+        for sibling in SIBLINGS
+    }
+    assert by_url == expected
+
+
+def test_zenodo_doi_relations_match_citation_and_publication() -> None:
+    citation = yaml.safe_load(CITATION.read_text(encoding="utf-8"))
+    zenodo = json.loads(ZENODO.read_text(encoding="utf-8"))
+    zenodo_dois = {
+        item["identifier"]: item["relation"]
+        for item in zenodo["related_identifiers"]
+        if item["scheme"] == "doi"
+    }
+    references = citation["references"]
+    cff_dois = {ref["doi"].lower() for ref in references if "doi" in ref}
+    publication = PUBLICATION.read_text(encoding="utf-8")
+    publication_dois = set(re.findall(r"10\.5281/zenodo\.\d+", publication))
+    assert set(zenodo_dois) == cff_dois == publication_dois
+    sibling_dois = {
+        ref["doi"].lower()
+        for ref in references
+        if "doi" in ref and "repository-code" in ref
+    }
+    historical = cff_dois - sibling_dois
+    assert historical
+    assert all(zenodo_dois[doi] == "references" for doi in historical)
+    assert all(zenodo_dois[doi] == "cites" for doi in sibling_dois)
+    for ref in references:
+        if ref.get("doi", "").lower() in historical:
+            notes = ref.get("notes", "").lower()
+            assert "historical" in notes or "previously" in notes
+    superseded = {
+        "10.5281/zenodo.21754236",
+        "10.5281/zenodo.21754244",
+        "10.5281/zenodo.21754246",
+    }
+    assert superseded.isdisjoint(zenodo_dois)
+
+
+def test_only_line_set_is_marked_part_of_golden_line() -> None:
+    zenodo = json.loads(ZENODO.read_text(encoding="utf-8"))
+    part_of = {
+        item["identifier"]
+        for item in zenodo["related_identifiers"]
+        if item["relation"] == "isPartOf"
+    }
+    assert part_of == {"https://github.com/docxology/line_set"}
+
+
+def test_active_documentation_has_no_private_sibling_claims() -> None:
+    active = (
+        ROOT / "README.md",
+        ROOT / "docs" / "README.md",
+        ROOT / "docs" / "architecture.md",
+        ROOT / "docs" / "evidence-records.md",
+        PUBLICATION,
+        ROOT / "docs" / "manuscript" / "01_introduction.md",
+        ROOT / "docs" / "manuscript" / "01b_line_set_relationship.md",
+        ROOT / ".agents" / "skills" / "golden-line" / "SKILL.md",
+        ROOT / "src" / "golden_line" / "evidence_records.py",
+    )
+    for path in active:
+        text = path.read_text(encoding="utf-8")
+        assert "access-controlled" not in text.lower(), path
+        assert "daf-golden-line" not in text, path
+        assert "daf-skills" not in text, path
 
 
 def test_the_license_declares_both_halves() -> None:

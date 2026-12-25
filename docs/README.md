@@ -31,8 +31,10 @@ Golden Line is a small, inspectable directional instrument. The registry is in
 The founding four describe the origin; current membership belongs to the
 [Line Set declaration](https://github.com/docxology/line_set). Copper's dimensioned
 resource accounting and Iron's scenario-bound recorded recovery comparisons are
-not aspiration priorities or promises of recovery. Violet, Copper, and Iron
-sources are access-controlled. The original companions
+not aspiration priorities or promises of recovery. The companion repositories
+are public: [`docxology/violet_line`](https://github.com/docxology/violet_line),
+[`docxology/copper_line`](https://github.com/docxology/copper_line), and
+[`docxology/iron_line`](https://github.com/docxology/iron_line). The original companions
 are [`docxology/red_line`](https://github.com/docxology/red_line),
 [`docxology/black_line`](https://github.com/docxology/black_line), and
 [`docxology/white_line`](https://github.com/docxology/white_line). Each is a

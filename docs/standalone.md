@@ -32,9 +32,10 @@ hard requirement of the PNG step and fails loudly when absent.
 The PDF, HTML, and EPUB require the external engine. Rendering, rendered-output
 validation, and the strict publication audit belong to the separate publication
 engine at [`docxology/template`](https://github.com/docxology/template), which
-you clone wherever you like — use the [pinned render recipe](development.md#rendering-the-manuscript-external-toolchain). The generated publishing-status block in
-`README.md` is produced by that same toolchain and cannot be regenerated from
-this repository; `docs/manuscript/config.yaml` is the source of truth it renders.
+you clone wherever you like — use the [pinned render recipe](development.md#rendering-the-manuscript-external-toolchain). Any generated publishing-status report is
+produced by that same toolchain and cannot be regenerated from this repository;
+`docs/manuscript/config.yaml` is the source of truth it renders. This
+repository does not retain a stale publishing-status block in `README.md`.
 
 That is a declared external dependency. It is not evidence that the evaluator
 or manuscript is unsound, and the absence of a rendered PDF is not a failing

@@ -47,9 +47,10 @@ existing public repositories' Zenodo hooks left active. Future use requires
 actual owner authority for that release and object. Inspect the authenticated
 hook state immediately before publication and verify the resulting archive's
 repository, tag, version, and contents. Never prefill a DOI or amend an immutable
-tag to add one learned afterward. PyPI, private-source disclosure, and new
-private-sibling deposit automation remain unauthorized. The manual procedure
-below is an alternative, not a universal prerequisite.
+tag to add one learned afterward. PyPI, disclosure of unpublished source, and
+deposit automation for siblings outside an authorized release remain
+unauthorized. The manual procedure below is an alternative, not a universal
+prerequisite.
 
 ## Manual reserve-first DOI publication
 
@@ -83,13 +84,14 @@ is aligned by convention, not a shared runtime dependency.
 | `witness_register` | companion beside the set — co-registration without aggregation | <https://github.com/docxology/witness_register> | `https://doi.org/10.5281/zenodo.22833511` |
 | `green_line` | capacity under development; declared marker coverage, not demonstrated skill | <https://github.com/docxology/green_line> | not asserted here |
 | `blue_line` | maintained commitment | <https://github.com/docxology/blue_line> | not asserted here |
-| `violet_line` | affected-party consent; access-controlled source | <https://github.com/docxology/line_set> (membership reference) | not asserted here |
+| `violet_line` | affected-party consent | <https://github.com/docxology/violet_line> | not asserted here |
 | `silver_line` | memory, custody, and succession | <https://github.com/docxology/silver_line> | not asserted here |
-| `copper_line` | dimensioned finite resource use, outstanding commitments, and attributed burdens; access-controlled source | <https://github.com/docxology/line_set> (membership reference) | not asserted here |
-| `iron_line` | recorded recovery exercises compared with scenario-specific targets; access-controlled source | <https://github.com/docxology/line_set> (membership reference) | not asserted here |
+| `copper_line` | dimensioned finite resource use, outstanding commitments, and attributed burdens | <https://github.com/docxology/copper_line> | not asserted here |
+| `iron_line` | recorded recovery exercises compared with scenario-specific targets | <https://github.com/docxology/iron_line> | not asserted here |
 
 Copper's quantities are not aspiration priorities or evidence of fairness;
-Iron's comparisons do not promise future recovery. Membership is not source access.
+Iron's comparisons do not promise future recovery. Each work has a public
+repository; membership is not installation.
 
 ## Publication-readiness audit
 

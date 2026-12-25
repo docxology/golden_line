@@ -14,9 +14,12 @@ The founding four describe the origin; current membership belongs to the
 [Line Set declaration](https://github.com/docxology/line_set). Golden direction
 does not establish Green capacity, Blue commitment, Violet consent, Copper's
 dimensioned resource quantities or fairness, or Iron's recorded recovery target
-comparisons. Iron does not promise future recovery. Violet, Copper, and Iron
-sources are access-controlled; membership is not installation or source access.
-No sibling source is required to operate Golden Line.
+comparisons. Iron does not promise future recovery. The companion repositories
+— including [Violet](https://github.com/docxology/violet_line),
+[Copper](https://github.com/docxology/copper_line), and
+[Iron](https://github.com/docxology/iron_line) — are public orientation links;
+membership is not installation, and no sibling source is required to operate
+Golden Line.
 
 ## What the instrument is (and is not)
 

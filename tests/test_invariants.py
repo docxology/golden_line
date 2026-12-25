@@ -82,6 +82,20 @@ def test_signal_text_detects_non_string_token() -> None:
     assert "3" in result.detail
 
 
+def test_fields_populated_detects_surrogate_text() -> None:
+    for field in ("id", "title", "thread", "horizon"):
+        planted = REAL[:-1] + (dataclasses.replace(REAL[-1], **{field: "\ud800"}),)
+        assert not check_fields_populated(planted).passed, field
+
+
+def test_signal_text_detects_surrogate_token() -> None:
+    for field in ("markers", "counter_signals"):
+        planted = REAL[:-1] + (dataclasses.replace(REAL[-1], **{field: ("\udfff",)}),)
+        result = check_signal_text(planted)
+        assert not result.passed, field
+        assert REAL[-1].id in result.detail
+
+
 def test_signal_uniqueness_detects_repeated_token() -> None:
     assert check_signal_uniqueness(REAL).passed
     planted = REAL[:-1] + (dataclasses.replace(REAL[-1], markers=("same", "same")),)

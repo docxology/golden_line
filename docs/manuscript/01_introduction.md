@@ -39,9 +39,9 @@ grounds the founding aspirations in their sources. The remaining sections walk
 the nine-entry registry, worked records, the evidence boundary, and honest
 limits.
 
-The manuscript is only half of it. Golden Line is operated day to day through
-the `daf-golden-line` skill in DAF's private daf-skills toolchain: this paper
-states what the instrument means and why, and the skill is how a horizon entry
-is actually filed.
+The manuscript is only half of it. The project-local skill at
+`.agents/skills/golden-line/SKILL.md` documents the operating surface: this
+paper states what the instrument means and why, and the skill shows how a
+horizon entry is actually filed.
 
 The paper is organized as follows. [The method section](#sec:method) defines the method and evidence protocol. [The formalism](#sec:formalism) states the evaluator formally. [The aspiration section](#sec:aspirations) presents the founding and further aspirations. [The worked examples](#sec:examples) exercise records, and [the limits section](#sec:limits) closes with epistemic boundaries.

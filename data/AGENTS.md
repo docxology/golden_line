@@ -1,6 +1,8 @@
 # Data contract
 
-`data/` currently contains one handwritten file: `claim_ledger.yaml`.
+`data/` contains one handwritten file, `claim_ledger.yaml`, and one generated
+file, `formalism_claim_ledger.json`, produced by
+`scripts/gen_formalism_ledger.py` from declared manuscript labels.
 
 ## File shape
 

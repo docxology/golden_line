@@ -15,7 +15,7 @@ from dataclasses import dataclass
 from .models import Aspiration
 from .registry import GOLDEN_ASPIRATIONS
 from .serialization import canonical_registry, registry_digest
-from .validation import RegistryValidationError, validate_registry
+from .validation import RegistryValidationError, _is_scalar_text, validate_registry
 
 
 @dataclass(frozen=True)
@@ -60,8 +60,11 @@ def check_fields_populated(aspirations: tuple[Aspiration, ...]) -> SoundnessResu
             blank.append(f"index {index}")
             continue
         fields = (item.id, item.title, item.thread, item.horizon)
-        if not all(isinstance(field, str) and field.strip() for field in fields):
-            blank.append(item.id if isinstance(item.id, str) else f"index {index}")
+        if not all(
+            type(field) is str and _is_scalar_text(field) and field.strip()
+            for field in fields
+        ):
+            blank.append(item.id if type(item.id) is str else f"index {index}")
     ok = not blank
     return SoundnessResult(
         "fields_populated",
@@ -102,7 +105,11 @@ def check_signal_text(aspirations: tuple[Aspiration, ...]) -> SoundnessResult:
                 bad.append(f"{item.id}:{field_name} is not iterable")
                 continue
             for token in tokens:
-                if not isinstance(token, str) or not token.strip():
+                if (
+                    type(token) is not str
+                    or not _is_scalar_text(token)
+                    or not token.strip()
+                ):
                     bad.append(f"{item.id}:{token!r}")
     ok = not bad
     return SoundnessResult(

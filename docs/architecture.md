@@ -7,8 +7,10 @@ The founding four describe origin; current membership belongs to the
 [Line Set declaration](https://github.com/docxology/line_set). Direction does not
 establish Green capacity, Blue commitment, Violet consent, Copper's dimensioned
 resource quantities or fairness, or Iron's recorded recovery target comparisons.
-Iron does not promise future recovery. Violet, Copper, and Iron sources are
-access-controlled; membership is not source availability. Golden runs without them.
+Iron does not promise future recovery. [Violet Line](https://github.com/docxology/violet_line),
+[Copper Line](https://github.com/docxology/copper_line), and
+[Iron Line](https://github.com/docxology/iron_line) publish public repositories;
+membership is not installation. Golden runs without them.
 
 | Module | Question it answers |
 | --- | --- |
@@ -83,7 +85,9 @@ instrument has no single overall verdict and none is invented), and whose
 `canonical_envelope` gives the stable JSON archive form and
 `envelope_matches_report` checks present report correspondence; it cannot
 authenticate history. `validate_instrument_envelope` separately validates
-identity, mandatory non-claims, and field shapes. The envelope points at
+identity, mandatory non-claims, and field shapes. `report_envelope` validates
+the report's identity fields and exact caller text before returning an
+envelope, so an incomplete manually constructed report is refused. The envelope points at
 the native report and never reinterprets it; sibling instruments export the
 same shape by publishing the same schema string, never by import. Design
 provenance is recorded in [correspondence.md](correspondence.md).

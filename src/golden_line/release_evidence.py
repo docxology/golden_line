@@ -12,6 +12,8 @@ from .raster import renderer_provenance
 from .registry import GOLDEN_ASPIRATIONS
 from .serialization import registry_digest
 
+_COVERAGE_REPORT_ARG = "--cov-report=json:output/evidence/coverage.json"
+
 LOCAL_GATES = (
     (
         "uv",
@@ -21,7 +23,7 @@ LOCAL_GATES = (
         "--cov=src",
         "--cov-branch",
         "--cov-report=term-missing",
-        "--cov-report=json:output/evidence/coverage.json",
+        _COVERAGE_REPORT_ARG,
     ),
     ("uv", "run", "ruff", "check", "src", "tests", "scripts"),
     ("uv", "run", "ruff", "format", "--check", "src", "tests", "scripts"),
@@ -106,6 +108,16 @@ def _snapshot_digest(snapshot: dict[str, str]) -> str:
     ).hexdigest()
 
 
+def _resolve_commands(
+    commands: tuple[tuple[str, ...], ...], destination: Path
+) -> tuple[tuple[str, ...], ...]:
+    coverage = f"--cov-report=json:{(destination / 'coverage.json').resolve()}"
+    return tuple(
+        tuple(coverage if part == _COVERAGE_REPORT_ARG else part for part in command)
+        for command in commands
+    )
+
+
 def collect_evidence(
     root: Path,
     destination: Path,
@@ -118,13 +130,15 @@ def collect_evidence(
     External manuscript rendering is a separate receipt, never inferred here.
     """
     destination.mkdir(parents=True, exist_ok=True)
+    complete_gate_surface = commands == LOCAL_GATES
+    resolved_commands = _resolve_commands(commands, destination)
     commit = _git(root, "rev-parse", "HEAD")
     untracked = _untracked(root)
     tracked_status = _git(root, "status", "--porcelain", "--untracked-files=no")
     dirty = bool(tracked_status) or bool(untracked)
     source_snapshot = _source_snapshot(root)
     outputs = []
-    for index, command in enumerate(commands, start=1):
+    for index, command in enumerate(resolved_commands, start=1):
         try:
             result = subprocess.run(
                 command, cwd=root, capture_output=True, text=True, check=False
@@ -168,7 +182,7 @@ def collect_evidence(
         "untracked_source_paths": untracked,
         "working_source_sha256": _snapshot_digest(source_snapshot),
         "working_source_files": source_snapshot,
-        "complete_gate_surface": commands == LOCAL_GATES,
+        "complete_gate_surface": complete_gate_surface,
         "source_unchanged": unchanged,
         "recorded_at": datetime.now(UTC).isoformat(),
         "python": platform.python_version(),
@@ -184,7 +198,7 @@ def collect_evidence(
             "status": "not_run",
             "reason": "separate external toolchain receipt required",
         },
-        "passed": commands == LOCAL_GATES
+        "passed": complete_gate_surface
         and not dirty
         and unchanged
         and renderer_issue is None

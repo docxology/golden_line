@@ -74,7 +74,8 @@ Run `uv run python scripts/build_figures.py` and then
 `uv run python scripts/check_artifacts.py`. The gate checks registry version and
 digest, exact filename/label inventory, SVG source bytes, replayed PNG bytes,
 manifest checksums, converter version/binary identity, generator identity, and
-manuscript figure-label citations. A passing local gate still does not prove
+manuscript figure-label citations, including unexpected or unlabeled embeds and
+cross-references outside fenced code. A passing local gate still does not prove
 the prose claims are true or that a rendered document is visually perfect;
 the sibling template's rendered-artifact audit remains necessary.
 

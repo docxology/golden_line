@@ -30,6 +30,7 @@ from golden_line import (
     progress_report,
     report_digest,
     report_envelope,
+    validate_instrument_envelope,
 )
 
 AS_OF = "2026-07-29"
@@ -182,3 +183,51 @@ def test_envelope_input_validation_fails_closed() -> None:
         report_envelope(report, source_snapshot_refs=(42,))  # type: ignore[arg-type]
     with pytest.raises(TypeError, match="subject_id must be a string"):
         report_envelope(report, subject_id=7)  # type: ignore[arg-type]
+
+
+class _Text(str):
+    pass
+
+
+def test_envelope_caller_text_requires_exact_str() -> None:
+    report = _worked_report()
+    with pytest.raises(TypeError, match="subject_id must be a string"):
+        report_envelope(report, subject_id=_Text("subject"))
+    with pytest.raises(ValueError, match="non-blank strings"):
+        report_envelope(report, source_snapshot_refs=(_Text("snapshot"),))
+
+
+def test_envelope_rejects_incomplete_manually_constructed_report() -> None:
+    with pytest.raises(ValueError, match="valid report envelope"):
+        report_envelope(HorizonReport(findings=()))
+    with pytest.raises(TypeError, match="report must be a HorizonReport"):
+        report_envelope(object())  # type: ignore[arg-type]
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        {"as_of": ""},
+        {"as_of": "2026-02-30"},
+        {"registry_version": " "},
+        {"registry_digest": "not-a-sha256"},
+    ],
+    ids=lambda change: next(iter(change)),
+)
+def test_envelope_rejects_report_identity_validation_would_reject(
+    change: dict[str, str],
+) -> None:
+    report = dataclasses.replace(_worked_report(), **change)
+    with pytest.raises(ValueError, match="valid report envelope"):
+        report_envelope(report)
+
+
+def test_envelope_rejects_surrogate_report_identity() -> None:
+    report = dataclasses.replace(_worked_report(), registry_version="\ud800")
+    with pytest.raises(ValueError, match="cannot be serialized"):
+        report_envelope(report)
+
+
+def test_exported_envelopes_satisfy_the_instrument_validator() -> None:
+    envelope = report_envelope(_worked_report())
+    assert validate_instrument_envelope(envelope) == ()

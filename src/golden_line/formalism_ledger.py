@@ -15,12 +15,22 @@ from pathlib import Path
 
 from golden_line.paths import PROJECT_ROOT
 
-MS = PROJECT_ROOT / "docs" / "manuscript"
-
 _LAB = re.compile(
     r"^::: \{[^}]*#((?:def|prop|thm|lem|cor|rem|ax|clm|ex):[a-zA-Z0-9_-]+)",
     re.MULTILINE,
 )
+
+_KIND_WORDS = {
+    "def": "definition",
+    "prop": "proposition",
+    "thm": "theorem",
+    "lem": "lemma",
+    "cor": "corollary",
+    "rem": "remark",
+    "ax": "axiom",
+    "clm": "claim",
+    "ex": "example",
+}
 
 
 def build_ledger(*, check: bool = False, project_root: Path = PROJECT_ROOT) -> str:
@@ -30,7 +40,7 @@ def build_ledger(*, check: bool = False, project_root: Path = PROJECT_ROOT) -> s
     for f in sorted((project_root / "docs" / "manuscript").glob("*.md")):
         for label in _LAB.findall(f.read_text(encoding="utf-8")):
             cid = label.replace(":", "_").replace("-", "_")
-            kind_word = "definition" if label.startswith("def:") else "proposition"
+            kind_word = _KIND_WORDS[label.split(":", 1)[0]]
             claims.append(
                 {
                     "claim_id": cid,
@@ -60,6 +70,11 @@ def build_ledger(*, check: bool = False, project_root: Path = PROJECT_ROOT) -> s
     out = project_root / "data" / "formalism_claim_ledger.json"
     text = json.dumps(doc, indent=2) + "\n"
     if check:
+        if not out.is_file():
+            raise FileNotFoundError(
+                f"formalism ledger is missing: {out}; "
+                "run scripts/gen_formalism_ledger.py to generate it"
+            )
         if out.read_text(encoding="utf-8") != text:
             raise ValueError("formalism ledger differs from source; regenerate it")
         return f"verified {len(claims)} citation rows"

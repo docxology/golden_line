@@ -105,22 +105,33 @@ def report_envelope(
     is computed from the exact report supplied, so an envelope can only ever
     point at the derivation that produced its readings.
     Caller subject/reference text must contain only Unicode scalar values;
-    surrogate code points raise ValueError before serialization.
+    surrogate code points raise ValueError before serialization. Caller text
+    must be exact ``str`` values. The report's identity fields are validated
+    before an envelope is returned, so an incomplete manually constructed
+    report raises ValueError instead of yielding an invalid envelope.
     """
 
+    if type(report) is not HorizonReport:
+        raise TypeError("report must be a HorizonReport")
     if (
         type(source_snapshot_refs) not in (tuple, list)
         or len(source_snapshot_refs) > 4096
     ):
         raise TypeError("source_snapshot_refs must be a finite tuple or list")
     refs = tuple(source_snapshot_refs)
-    if not all(_is_scalar_text(ref) and ref.strip() for ref in refs):
+    if not all(
+        type(ref) is str and _is_scalar_text(ref) and ref.strip() for ref in refs
+    ):
         raise ValueError("source_snapshot_refs must be non-blank strings")
-    if not isinstance(subject_id, str):
+    if type(subject_id) is not str:
         raise TypeError("subject_id must be a string")
     if not _is_scalar_text(subject_id):
         raise ValueError("subject_id must be Unicode scalar text")
-    return ReportEnvelope(
+    try:
+        report_ref = report_digest(report)
+    except (AttributeError, TypeError, ValueError) as exc:
+        raise ValueError(f"report cannot be serialized: {exc}") from exc
+    envelope = ReportEnvelope(
         ENVELOPE_SCHEMA,
         GOLDEN_LINE_ID,
         subject_id,
@@ -130,10 +141,16 @@ def report_envelope(
         tuple(
             (finding.aspiration_id, finding.status.value) for finding in report.findings
         ),
-        report_digest(report),
+        report_ref,
         refs,
         SCOPE_AND_NONCLAIMS,
     )
+    issues = validate_instrument_envelope(envelope)
+    if issues:
+        raise ValueError(
+            "report does not form a valid report envelope: " + "; ".join(issues)
+        )
+    return envelope
 
 
 def canonical_envelope(envelope: ReportEnvelope) -> str:

@@ -26,8 +26,22 @@ ROOT = PROJECT_ROOT
 
 FIGURE_EMBED_RE = re.compile(
     r"!\[[^\]]*\]\(\s*(?:<([^>]+)>|([^)\s]+))"
-    r"(?:\s+[\"'][^\"']*[\"'])?\s*\)\s*\{#(?P<label>[^\s}]+)"
+    r"(?:\s+[\"'][^\"']*[\"'])?\s*\)"
+    r"(?:\s*\{#(?P<label>[^\s}]+)[^}]*\})?"
 )
+
+_FENCED_CODE = re.compile(r"^(```|~~~).*?^\1", re.MULTILINE | re.DOTALL)
+
+
+def _strip_fenced_code(text: str) -> str:
+    """Blank out fenced code blocks, preserving line count for reporting."""
+    return _FENCED_CODE.sub(lambda match: "\n" * match.group(0).count("\n"), text)
+
+
+def _has_cross_reference(text: str, label: str) -> bool:
+    """Check for ``@label`` outside code with identifier boundaries."""
+    pattern = r"(?<![A-Za-z0-9_@:-])@" + re.escape(label) + r"(?![A-Za-z0-9_:-])"
+    return re.search(pattern, text) is not None
 
 
 def check_artifacts(project_root: Path | None = None) -> list[str]:
@@ -120,28 +134,44 @@ def check_artifacts(project_root: Path | None = None) -> list[str]:
         }
     except (OSError, UnicodeError) as exc:
         return issues + [f"manuscript is unreadable: {exc}"]
-    manuscript_text = "\n".join(manuscript_texts.values())
+    stripped_texts = {
+        path: _strip_fenced_code(text) for path, text in manuscript_texts.items()
+    }
+    manuscript_prose = "\n".join(stripped_texts.values())
     embeds: dict[str, list[tuple[Path, str]]] = {}
-    for source, text in manuscript_texts.items():
+    for source, text in stripped_texts.items():
         for match in FIGURE_EMBED_RE.finditer(text):
             target = match.group(1) or match.group(2)
-            embeds.setdefault(match.group("label"), []).append((source, target))
+            label = match.group("label")
+            if label is None:
+                issues.append(f"unexpected figure embed without a label: {target}")
+                continue
+            embeds.setdefault(label, []).append((source, target))
     described = {label: (caption, alt) for _, label, _, caption, alt in FIGURES}
     builders = {f"{name}.png": (label, builder) for name, label, builder, *_ in FIGURES}
+    figure_root = figure_dir.resolve()
+    for label, targets in embeds.items():
+        if label in expected_labels:
+            continue
+        for _source, target in targets:
+            issues.append(f"unexpected figure embed: {label} -> {target}")
     for record in records:
         filename = record.get("filename", "")
         label = record.get("label", "")
+        candidate_paths = (
+            (figure_dir / filename).resolve(),
+            (figure_dir / f"{Path(filename).stem}.svg").resolve(),
+        )
+        if any(
+            path != figure_root and path.parent != figure_root
+            for path in candidate_paths
+        ):
+            issues.append(f"figure path escapes output directory: {filename}")
+            continue
         if filename not in builders or builders[filename][0] != label:
             issues.append(
                 f"figure filename/label pair does not match source: {filename!r}, {label!r}"
             )
-            continue
-        if any(
-            (figure_dir / f"{Path(filename).stem}.{suffix}").resolve().parent
-            != figure_dir.resolve()
-            for suffix in ("png", "svg")
-        ):
-            issues.append(f"figure path escapes output directory: {filename}")
             continue
         if not (figure_dir / filename).is_file():
             issues.append(f"missing generated PNG: {filename}")
@@ -168,7 +198,7 @@ def check_artifacts(project_root: Path | None = None) -> list[str]:
                 continue
             resolved_target = (source.parent / target).resolve()
             if resolved_target != expected_target:
-                if resolved_target.parent != figure_dir.resolve():
+                if resolved_target.parent != figure_root:
                     issues.append(
                         f"figure embed target is not a generated figure: "
                         f"{label} -> {target}"
@@ -181,7 +211,7 @@ def check_artifacts(project_root: Path | None = None) -> list[str]:
                 continue
             if not resolved_target.is_file():
                 issues.append(f"figure embed target is missing: {label} -> {target}")
-        if f"@{label}" not in manuscript_text:
+        if not _has_cross_reference(manuscript_prose, label):
             issues.append(f"figure label has no prose cross-reference: {label}")
         if record.get("generated_by") != BUILD_PROVENANCE:
             issues.append(f"figure record has unexpected generator: {label}")

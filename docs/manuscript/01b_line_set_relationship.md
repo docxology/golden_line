@@ -16,18 +16,22 @@ instrument, and Golden Line does not import, depend on, or defer to it.
 A useful direction does not show developed capacity: Green Line records that
 separate question. A wish to sustain inquiry does not show a maintained
 commitment: Blue Line records that question. A flourishing marker does not
-show affected-party consent: Violet Line records that question. None of these
-separate records is imported, scored, or overridden by Golden Line.
+show affected-party consent: [Violet Line](https://github.com/docxology/violet_line)
+records that question. None of these separate records is imported, scored, or
+overridden by Golden Line.
 
-Copper records dimensioned finite resource use, outstanding commitments, and
-attributed burdens, not aspiration priorities or evidence of fair allocation.
-Iron compares recorded recovery exercises with scenario-specific targets, not
-aspirational progress or a promise of future recovery. Neither supplies permission
-or a compensating score. Violet, Copper, and Iron sources are access-controlled.
+[Copper Line](https://github.com/docxology/copper_line) records dimensioned
+finite resource use, outstanding commitments, and attributed burdens, not
+aspiration priorities or evidence of fair allocation.
+[Iron Line](https://github.com/docxology/iron_line) compares recorded recovery
+exercises with scenario-specific targets, not aspirational progress or a
+promise of future recovery. Neither supplies permission or a compensating
+score. Violet Line, Copper Line, and Iron Line each publish source in a public
+repository.
 
 This is a declaration of independent scopes, not an installation report.
-Sibling sources may be optional or access-controlled; links and citations do
-not establish public availability. Golden Line runs without those sources.
+Sibling installations remain optional; links and citations do not establish a
+local checkout. Golden Line runs without those sources.
 
 ## Note on the name
 

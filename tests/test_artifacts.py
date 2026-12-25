@@ -291,3 +291,95 @@ def test_stale_extra_svg_is_reported(tmp_path: Path) -> None:
     assert check_artifacts(root) == [
         "output/figures contains stale or unexpected SVG files"
     ]
+
+
+def test_figure_path_escaping_output_directory_is_reported(tmp_path: Path) -> None:
+    root = _artifact_root(tmp_path)
+    payload = _load_json(_figure_registry_path(root))
+    records = payload["figures"]
+    assert isinstance(records, list)
+    escaped = "../" + str(records[0]["filename"])
+    records[0]["filename"] = escaped
+    _write_json(_figure_registry_path(root), payload)
+    issues = check_artifacts(root)
+    assert f"figure path escapes output directory: {escaped}" in issues
+    assert not any(
+        "filename/label pair" in issue and escaped in issue for issue in issues
+    )
+
+
+def test_unexpected_manuscript_figure_embed_is_reported(tmp_path: Path) -> None:
+    root = _artifact_root(tmp_path)
+    path = root / "manuscript" / "00_test.md"
+    path.write_text(
+        path.read_text(encoding="utf-8")
+        + "\n![extra](../output/figures/extra.png){#fig:extra}\n",
+        encoding="utf-8",
+    )
+    assert check_artifacts(root) == [
+        "unexpected figure embed: fig:extra -> ../output/figures/extra.png"
+    ]
+
+
+def test_unlabeled_manuscript_embed_is_reported(tmp_path: Path) -> None:
+    root = _artifact_root(tmp_path)
+    path = root / "manuscript" / "00_test.md"
+    path.write_text(
+        path.read_text(encoding="utf-8") + "\n![extra](../output/figures/extra.png)\n",
+        encoding="utf-8",
+    )
+    assert check_artifacts(root) == [
+        "unexpected figure embed without a label: ../output/figures/extra.png"
+    ]
+
+
+def test_embed_in_fenced_code_does_not_satisfy_label(tmp_path: Path) -> None:
+    root = _artifact_root(tmp_path)
+    _name, dropped, *_ = FIGURES[0]
+    body_parts = []
+    for other_name, label, *_ in FIGURES:
+        embed = f"![caption](../output/figures/{other_name}.png){{#{label} width=95%}}"
+        if label == dropped:
+            body_parts.append(f"```\n{embed}\n```\nsee [@{label}]")
+        else:
+            body_parts.append(f"{embed} see [@{label}]")
+    (root / "manuscript" / "00_test.md").write_text(
+        "\n".join(body_parts), encoding="utf-8"
+    )
+    assert check_artifacts(root) == [
+        f"figure label is not embedded by the manuscript: {dropped}"
+    ]
+
+
+def test_cross_reference_in_fenced_code_does_not_satisfy_label(
+    tmp_path: Path,
+) -> None:
+    root = _artifact_root(tmp_path)
+    dropped = FIGURES[0][1]
+    body = " ".join(
+        f"![caption](../output/figures/{name}.png){{#{label} width=95%}}"
+        + ("" if label == dropped else f" see [@{label}]")
+        for name, label, *_ in FIGURES
+    )
+    body += f"\n\n```\nsee [@{dropped}]\n```\n"
+    (root / "manuscript" / "00_test.md").write_text(body, encoding="utf-8")
+    assert check_artifacts(root) == [
+        f"figure label has no prose cross-reference: {dropped}"
+    ]
+
+
+def test_label_prefix_does_not_satisfy_prose_cross_reference(
+    tmp_path: Path,
+) -> None:
+    root = _artifact_root(tmp_path)
+    dropped = FIGURES[0][1]
+    body = " ".join(
+        f"![caption](../output/figures/{name}.png){{#{label} width=95%}}"
+        + ("" if label == dropped else f" see [@{label}]")
+        for name, label, *_ in FIGURES
+    )
+    body += f" see [@{dropped}_extension]"
+    (root / "manuscript" / "00_test.md").write_text(body, encoding="utf-8")
+    assert check_artifacts(root) == [
+        f"figure label has no prose cross-reference: {dropped}"
+    ]

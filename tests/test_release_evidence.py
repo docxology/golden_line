@@ -146,6 +146,48 @@ def test_dirty_working_source_is_bound_but_cannot_pass(tmp_path):
     )
 
 
+def test_custom_destination_places_coverage_report_and_leaves_default_untouched(
+    tmp_path,
+):
+    clone = _working_copy(tmp_path)
+    probe_dir = clone / "output" / "coverage-probe"
+    probe_dir.mkdir(parents=True)
+    (probe_dir / "test_probe.py").write_text(
+        "import golden_line\n\n\ndef test_probe():\n    assert golden_line.__version__\n",
+        encoding="utf-8",
+    )
+    custom = tmp_path / "custom-receipt"
+    manifest = evidence.collect_evidence(
+        clone,
+        custom,
+        commands=(
+            (
+                sys.executable,
+                "-m",
+                "pytest",
+                "output/coverage-probe/test_probe.py",
+                "-q",
+                "-p",
+                "no:cacheprovider",
+                "--cov=src",
+                "--cov-fail-under=0",
+                "--cov-report=json:output/evidence/coverage.json",
+            ),
+        ),
+    )
+    assert manifest["commands"][0]["exit_status"] == 0
+    assert (custom / "coverage.json").is_file()
+    assert not (clone / "output" / "evidence" / "coverage.json").exists()
+    coverage_args = [
+        arg
+        for arg in manifest["commands"][0]["argv"]
+        if arg.startswith("--cov-report=json:")
+    ]
+    assert coverage_args == [
+        f"--cov-report=json:{(custom / 'coverage.json').resolve()}"
+    ]
+
+
 @pytest.mark.parametrize("mutation", ["content", "mode"])
 def test_gate_source_mutation_cannot_reuse_starting_source_binding(tmp_path, mutation):
     clone = _working_copy(tmp_path)

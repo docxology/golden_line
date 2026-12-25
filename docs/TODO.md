@@ -115,7 +115,7 @@ provenance contract.
 
 The founding four remain historical orientation; current membership belongs to
 the [Line Set declaration](https://github.com/docxology/line_set). Keep
-access-aware scope references current without merging evaluators or adding
+public repository scope references current without merging evaluators or adding
 relative paths out of this repository.
 
 ## Test and validator gaps
