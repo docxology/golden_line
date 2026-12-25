@@ -97,6 +97,10 @@ The repository is public; this list stands as the audit to re-run before each
 release, not as a step still pending.
 
 - [ ] Every gate in `AGENTS.md` green on a clean checkout.
+- [ ] The `Standalone validation` workflow is `active` and `main` requires its
+      `no-sibling-checkout` matrix checks before merge
+      (`gh workflow view validate.yml`; `gh api
+      repos/docxology/golden_line/branches/main/protection`).
 - [ ] `LICENSE` present and accurate.
 - [ ] No absolute local paths, secrets, or private-project names in any tracked
       file (`tests/test_publication_metadata.py` checks the first of these).

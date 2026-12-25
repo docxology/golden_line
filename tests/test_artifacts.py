@@ -134,6 +134,10 @@ def test_missing_png_is_reported(tmp_path: Path) -> None:
     (root / "output" / "figures" / "golden_horizon_thread.png").unlink()
     assert check_artifacts(root) == [
         "missing generated PNG: golden_horizon_thread.png",
+        (
+            f"figure embed target is missing: {FIGURES[0][1]} -> "
+            f"../output/figures/{FIGURES[0][0]}.png"
+        ),
         "output/figures contains stale or unexpected PNG files",
     ]
 
@@ -218,6 +222,49 @@ def test_swapped_figure_images_are_reported(tmp_path: Path) -> None:
         ) in issues
 
 
+def test_same_stem_embed_outside_output_figures_is_reported(tmp_path: Path) -> None:
+    root = _artifact_root(tmp_path)
+    body = " ".join(
+        f"![caption](../docs/assets/{name}.png){{#{label} width=95%}} see [@{label}]"
+        for name, label, *_ in FIGURES
+    )
+    (root / "manuscript" / "00_test.md").write_text(body, encoding="utf-8")
+    issues = check_artifacts(root)
+    assert len(issues) == len(FIGURES)
+    for name, label, *_ in FIGURES:
+        assert (
+            f"figure embed target is not a generated figure: "
+            f"{label} -> ../docs/assets/{name}.png"
+        ) in issues
+
+
+def test_url_embed_target_is_reported(tmp_path: Path) -> None:
+    root = _artifact_root(tmp_path)
+    name, label, *_ = FIGURES[0]
+    body = "\n".join(
+        f"![caption](https://example.invalid/{name}.png){{#{label} width=95%}}"
+        if other == label
+        else f"![caption](../output/figures/{other_name}.png){{#{other} width=95%}}"
+        for other_name, other, *_ in FIGURES
+    )
+    (root / "manuscript" / "00_test.md").write_text(body, encoding="utf-8")
+    issues = check_artifacts(root)
+    assert (
+        f"figure embed target is not a generated figure: "
+        f"{label} -> https://example.invalid/{name}.png"
+    ) in issues
+
+
+def test_missing_embed_target_inside_output_figures_is_reported(tmp_path: Path) -> None:
+    root = _artifact_root(tmp_path)
+    name, label, *_ = FIGURES[0]
+    (root / "output" / "figures" / f"{name}.png").unlink()
+    issues = check_artifacts(root)
+    assert (
+        f"figure embed target is missing: {label} -> ../output/figures/{name}.png"
+    ) in issues
+
+
 def test_unexpected_generated_by_is_reported(tmp_path: Path) -> None:
     root = _artifact_root(tmp_path)
     payload = _load_json(_figure_registry_path(root))
@@ -235,4 +282,12 @@ def test_stale_extra_png_is_reported(tmp_path: Path) -> None:
     (root / "output" / "figures" / "stale.png").write_bytes(b"\x89PNG\r\n\x1a\nstale")
     assert check_artifacts(root) == [
         "output/figures contains stale or unexpected PNG files"
+    ]
+
+
+def test_stale_extra_svg_is_reported(tmp_path: Path) -> None:
+    root = _artifact_root(tmp_path)
+    (root / "output" / "figures" / "stale.svg").write_bytes(b"<svg/>")
+    assert check_artifacts(root) == [
+        "output/figures contains stale or unexpected SVG files"
     ]

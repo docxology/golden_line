@@ -47,6 +47,24 @@ def test_figure_build_fails_when_no_rasterizer_is_on_path(
         build_figures(tmp_path)
 
 
+def test_figure_rebuild_removes_unexpected_stale_pairs(tmp_path: Path) -> None:
+    """A rebuild clears figures from an earlier revision instead of leaving them."""
+    build_figures(tmp_path)
+    figure_dir = tmp_path / "output" / "figures"
+    (figure_dir / "removed_old_figure.png").write_bytes(b"stale")
+    (figure_dir / "removed_old_figure.svg").write_bytes(b"stale")
+    build_figures(tmp_path)
+    assert not (figure_dir / "removed_old_figure.png").exists()
+    assert not (figure_dir / "removed_old_figure.svg").exists()
+    (tmp_path / "manuscript").mkdir()
+    body = " ".join(
+        f"![caption](../output/figures/{name}.png){{#{label} width=95%}} see [@{label}]"
+        for name, label, *_ in FIGURES
+    )
+    (tmp_path / "manuscript" / "00_test.md").write_text(body, encoding="utf-8")
+    assert check_artifacts(tmp_path) == []
+
+
 def _builder(name: str):
     return next(entry[2] for entry in FIGURES if entry[0] == name)
 

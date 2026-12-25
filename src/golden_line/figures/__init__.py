@@ -238,12 +238,23 @@ FIGURES = (
 
 
 def build_figures(project_root: Path | None = None) -> list[Path]:
-    """Write every figure SVG+PNG plus the canonical registry snapshot."""
+    """Write every figure SVG+PNG plus the canonical registry snapshot.
+
+    Files in ``output/figures`` that do not belong to the current figure
+    inventory are removed first, so a rebuild cannot leave an earlier
+    revision's figure behind for the artifact gate to reject.
+    """
 
     root = project_root or ROOT
     figure_dir = root / "output" / "figures"
     figure_dir.mkdir(parents=True, exist_ok=True)
     converter, renderer = renderer_provenance()
+
+    expected_names = {name for name, *_ in FIGURES}
+    for suffix in ("png", "svg"):
+        for stale in figure_dir.glob(f"*.{suffix}"):
+            if stale.stem not in expected_names:
+                stale.unlink()
 
     png_paths: list[Path] = []
     figure_records = []
