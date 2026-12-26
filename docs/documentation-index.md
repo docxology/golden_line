@@ -12,5 +12,5 @@
 | [guides/versioning-and-releases.md](guides/versioning-and-releases.md) | Versioning and releases |
 | [manuscript/README.md](manuscript/README.md) | Manuscript build instructions |
 | [api/README.md](api/README.md) | API reference overview |
-| [api/index.md](api/index.md) | API index |
+| [api/README.md](api/README.md) | API index |
 | [releases/v0.7.0.md](releases/v0.7.0.md) | Release notes v0.7.0 |
