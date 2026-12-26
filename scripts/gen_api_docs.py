@@ -36,7 +36,7 @@ def main(argv: list[str] | None = None) -> int:
             for problem in problems:
                 print(f"FAIL {problem}")
             return 1
-        print(f"PASS API docs: {len(GENERATED_MODULES)} module pages current")
+        print(f"PASS API docs: {len(GENERATED_MODULES) + 1} generated pages current")
         return 0
     paths = write_api_docs()
     print(f"generated {len(paths)} API pages under {paths[0].parent}")

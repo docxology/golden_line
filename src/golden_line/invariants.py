@@ -219,11 +219,11 @@ def all_invariants(
     """Run every structural check over ``aspirations`` and return the battery."""
     try:
         normalized = validate_registry(aspirations)
-    except RegistryValidationError as exc:
-        return tuple(
-            SoundnessResult(check.__name__.removeprefix("check_"), False, str(exc))
-            for check in _CHECKS
-        )
+    except RegistryValidationError:
+        # Do not collapse the battery to one repeated validation message:
+        # each check reports its own outcome so a duplicate identifier still
+        # shows which independent properties hold and which fail.
+        normalized = aspirations
     return tuple(check(normalized) for check in _CHECKS)
 
 

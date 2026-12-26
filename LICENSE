@@ -5,13 +5,16 @@ are reusing.
 
 - **Code** — everything under `src/`, `tests/`, and `scripts/`, plus project
   build and configuration metadata (`pyproject.toml`, `uv.lock`,
-  `domain_profile.yaml`, `experiment_plan.yaml`, and `.github/`) — is licensed
+  `domain_profile.yaml`, `experiment_plan.yaml`, `run.sh`, `.github/`, and
+  `REUSE.toml`) and [`LICENSES/MIT.txt`](LICENSES/MIT.txt) — is licensed
   under the **MIT License**, reproduced in full below and in
   [`LICENSES/MIT.txt`](LICENSES/MIT.txt).
 - **Prose, manuscripts, documentation, data, and figures** — everything under
   `docs/manuscript/` and `docs/`, the `data/` ledgers, generated figures and
-  rendered outputs, the README, CHANGELOG, AGENTS guidance, and citation
-  metadata — are licensed under **Creative Commons Attribution 4.0
+  rendered outputs, `README.md`, `CHANGELOG.md`, `AGENTS.md`,
+  `CONTRIBUTING.md`, `codemeta.json`, `compliance_profile.yaml`, citation
+  metadata, and [`LICENSES/CC-BY-4.0.txt`](LICENSES/CC-BY-4.0.txt) — are
+  licensed under **Creative Commons Attribution 4.0
   International (CC BY 4.0)**. The authoritative legal code is published by
   Creative Commons at <https://creativecommons.org/licenses/by/4.0/legalcode>
   and reproduced in full in [`LICENSES/CC-BY-4.0.txt`](LICENSES/CC-BY-4.0.txt).

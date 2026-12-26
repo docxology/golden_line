@@ -87,8 +87,20 @@ def _object(value: object, names: set[str]) -> dict:
     return value
 
 
+def _reject_duplicate_keys(pairs: list[tuple[str, object]]) -> dict[str, object]:
+    """Fail on a duplicate object key at any nesting depth instead of last-wins."""
+    result: dict[str, object] = {}
+    for key, item in pairs:
+        if key in result:
+            raise ValueError(f"duplicate JSON object key: {key!r}")
+        result[key] = item
+    return result
+
+
 def _parse(value: object) -> object:
-    return json.loads(value) if isinstance(value, str) else value
+    if isinstance(value, str):
+        return json.loads(value, object_pairs_hook=_reject_duplicate_keys)
+    return value
 
 
 def decode_archive(archive: object, envelope_data: object) -> HorizonReport:

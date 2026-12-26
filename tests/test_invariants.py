@@ -175,3 +175,17 @@ def test_digest_stability_detects_order_dependence() -> None:
 def test_registry_sound_false_on_any_planted_bad() -> None:
     planted = REAL[:-1] + (dataclasses.replace(REAL[-1], markers=()),)
     assert not registry_sound(planted)
+
+
+def test_duplicate_id_does_not_collapse_the_whole_battery() -> None:
+    planted = REAL + (dataclasses.replace(REAL[0], title="duplicate id other title"),)
+    results = {result.name: result for result in all_invariants(planted)}
+    assert len(results) == 7
+    assert not results["distinct_aspiration_ids"].passed
+    assert "duplicate" in results["distinct_aspiration_ids"].detail
+    assert results["fields_populated"].passed
+    assert results["reachable_statuses"].passed
+    assert results["signal_text"].passed
+    assert results["signal_uniqueness"].passed
+    assert results["signal_disjointness"].passed
+    assert not registry_sound(planted)

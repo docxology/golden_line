@@ -8,7 +8,8 @@ for admitted observations, directional statuses and temporal review.
 
 Import these names from `golden_line`. The
 [package export list](../../src/golden_line/__init__.py) defines the shared
-surface. Follow the module reference links for generated signatures, fields,
+surface. The generated [API index](index.md) links every module reference
+page. Follow the module reference links for generated signatures, fields,
 and docstrings.
 
 | Module | Public exports | Role |

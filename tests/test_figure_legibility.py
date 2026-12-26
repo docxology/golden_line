@@ -360,3 +360,18 @@ def test_geometry_is_four_sided_and_matches_its_own_example() -> None:
     )
     assert _page_margins_inches()[0] == (live["left"] + live["right"]) / 2
     assert _page_margins_inches()[1] == (live["top"] + live["bottom"]) / 2
+
+
+def test_standalone_config_example_agrees_with_the_live_version_and_title() -> None:
+    from golden_line import __version__
+
+    example_text = (MANUSCRIPT / "config.yaml.example").read_text(encoding="utf-8")
+    live_text = CONFIG.read_text(encoding="utf-8")
+    match = re.search(r'^\s+version:\s*"([^"]+)"\s*$', example_text, re.MULTILINE)
+    assert match is not None
+    assert match.group(1) == __version__
+    for key in ("title", "subtitle"):
+        live = re.search(rf'^\s+{key}:\s*"([^"]+)"\s*$', live_text, re.MULTILINE)
+        example = re.search(rf'^\s+{key}:\s*"([^"]+)"\s*$', example_text, re.MULTILINE)
+        assert live is not None and example is not None
+        assert example.group(1) == live.group(1), key
