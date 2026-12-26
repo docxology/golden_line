@@ -37,6 +37,6 @@ rendering:
   front_matter_figure_height_fraction: 0.86
 
 metadata:
-  license: "CC-BY-4.0 (prose); MIT (code)"
+  license: "CC-BY-4.0 (prose, data, figures); MIT (code)"
   status: "living document — versioned and revisable"
   geometry: "left=0.33in,right=0.33in,top=0.58in,bottom=0.58in"

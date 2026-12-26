@@ -1,3 +1,5 @@
+"""Structural validation for supplied aspiration registries."""
+
 from dataclasses import dataclass, replace
 from datetime import date
 

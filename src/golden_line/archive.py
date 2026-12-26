@@ -1,3 +1,5 @@
+"""Canonical archive and intake-custody serialization for Golden Line reports."""
+
 import hashlib
 import json
 from dataclasses import asdict, fields

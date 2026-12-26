@@ -3,16 +3,21 @@
 This repository is dual licensed, and which license applies depends on what you
 are reusing.
 
-- **Code** — everything under `src/`, `tests/`, and `scripts/` — is licensed
-  under the **MIT License**, reproduced in full below.
-- **Prose, manuscripts, figures, and documentation** — everything under
-  `docs/manuscript/` and `docs/`, the README, and the generated figures — are
-  licensed under **Creative Commons Attribution 4.0 International
-  (CC BY 4.0)**. The authoritative legal code is published by Creative Commons
-  at <https://creativecommons.org/licenses/by/4.0/legalcode> and is referenced
-  rather than reproduced here so that the canonical text governs.
+- **Code** — everything under `src/`, `tests/`, and `scripts/`, plus project
+  build and configuration metadata (`pyproject.toml`, `uv.lock`,
+  `domain_profile.yaml`, `experiment_plan.yaml`, and `.github/`) — is licensed
+  under the **MIT License**, reproduced in full below and in
+  [`LICENSES/MIT.txt`](LICENSES/MIT.txt).
+- **Prose, manuscripts, documentation, data, and figures** — everything under
+  `docs/manuscript/` and `docs/`, the `data/` ledgers, generated figures and
+  rendered outputs, the README, CHANGELOG, AGENTS guidance, and citation
+  metadata — are licensed under **Creative Commons Attribution 4.0
+  International (CC BY 4.0)**. The authoritative legal code is published by
+  Creative Commons at <https://creativecommons.org/licenses/by/4.0/legalcode>
+  and reproduced in full in [`LICENSES/CC-BY-4.0.txt`](LICENSES/CC-BY-4.0.txt).
 
-SPDX identifiers: `MIT` (code), `CC-BY-4.0` (prose and figures).
+SPDX identifiers: `MIT` (code), `CC-BY-4.0` (prose, documentation, data, and
+figures). [`REUSE.toml`](REUSE.toml) records the path-level mapping.
 
 Attribution for the CC BY 4.0 material: Daniel Ari Friedman, *golden_line*,
 <https://github.com/docxology/golden_line>.

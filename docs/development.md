@@ -12,11 +12,13 @@ uv run python scripts/check_artifacts.py
 uv run ruff check src tests scripts
 uv run ruff format --check src tests scripts
 uv run mypy src/golden_line
+uv run python scripts/gen_api_docs.py --check
 uv run python scripts/gen_formalism_ledger.py --check
 ```
 
 The first four commands remain the core local validation surface; lint, format,
-type and generated-ledger checks complete the release gate surface. They run from
+type, generated API documentation and generated-ledger checks complete the
+release gate surface. They run from
 this repository alone, offline, with no sibling project present. Rebuild the
 ignored generated outputs before running `check_artifacts.py`; never hand-edit
 files under `output/`.
@@ -83,13 +85,15 @@ changing the host Git configuration or refreshing the source index.
 
 The no-sibling-checkout CI matrix runs the declared supported Python releases
 with a locked dependency resolution and archives evidence keyed by source SHA,
-including failed runs. A fresh checkout needs only this repository, uv, and
+including failed runs. The quality job runs ruff check, ruff format check, mypy,
+the API documentation drift check, and pytest with the 90% coverage floor on
+Python 3.11 and 3.15. A fresh checkout needs only this repository, uv, and
 librsvg for local validation. Coverage measures exercised code, not semantic
 completeness or the truth of observations.
 
 Before each release, verify the workflow is still `active` and that `main`
-requires its matrix checks; a manually disabled workflow silently skips the
-documented gate. The publication-readiness audit in
+requires its matrix and quality checks; a manually disabled workflow silently
+skips the documented gate. The publication-readiness audit in
 [`docs/publication.md`](publication.md) carries the commands.
 
 The release-evidence regression snapshots current working source into a clean
@@ -118,9 +122,11 @@ Likewise, `tests/fixtures/native_report_v040.json` is a historical digest-bound
 native report and the CFF schema fixture retains its external enum identities.
 The noncanonical `docs/releases/legacy-manuscript/02a_formalism.md` is retained
 legacy source outside renderer discovery, not the current evaluator contract;
-use `docs/manuscript/` for current
-prose. Do not rewrite these records or imply that regenerating current artifacts
-refreshes an old release's evidence.
+use `docs/manuscript/` for current prose. Its
+[legacy assets note](releases/legacy-manuscript/ASSETS.md) maps the archived
+figure references to the current generated figures so the snapshot stays
+byte-preserved. Do not rewrite these records or imply that regenerating current
+artifacts refreshes an old release's evidence.
 
 ## Rendering the manuscript (external toolchain)
 

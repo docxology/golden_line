@@ -1,0 +1,48 @@
+# Machine-readable licensing for every repository path.
+# Code is MIT; prose, manuscripts, documentation, data, and figures are CC-BY-4.0.
+# When more than one annotation matches a path, the last annotation wins.
+version = 1
+
+# Software source, tests, scripts, package/build configuration, and CI metadata.
+[[annotations]]
+path = [
+    "src/**",
+    "tests/**",
+    "scripts/**",
+    "pyproject.toml",
+    "uv.lock",
+    "domain_profile.yaml",
+    "experiment_plan.yaml",
+    ".github/**",
+    ".gitignore",
+    ".python-version",
+    "REUSE.toml",
+]
+precedence = "override"
+SPDX-FileCopyrightText = "2026 Daniel Ari Friedman"
+SPDX-License-Identifier = "MIT"
+
+# The dual-license notice itself states both terms.
+[[annotations]]
+path = "LICENSE"
+precedence = "override"
+SPDX-FileCopyrightText = "2026 Daniel Ari Friedman"
+SPDX-License-Identifier = "MIT AND CC-BY-4.0"
+
+# Prose, manuscripts, documentation, data ledgers, agent guidance, citation
+# metadata, and generated figures/rendered outputs.
+[[annotations]]
+path = [
+    "docs/**",
+    "data/**",
+    "output/**",
+    ".agents/**",
+    "README.md",
+    "CHANGELOG.md",
+    "AGENTS.md",
+    "CITATION.cff",
+    ".zenodo.json",
+]
+precedence = "override"
+SPDX-FileCopyrightText = "2026 Daniel Ari Friedman"
+SPDX-License-Identifier = "CC-BY-4.0"

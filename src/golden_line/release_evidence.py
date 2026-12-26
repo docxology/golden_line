@@ -1,3 +1,5 @@
+"""Local release-evidence runner and command-line entry point."""
+
 import argparse
 import hashlib
 import json
@@ -31,6 +33,7 @@ LOCAL_GATES = (
     ("uv", "run", "python", "scripts/check_registry.py"),
     ("uv", "run", "python", "scripts/build_figures.py"),
     ("uv", "run", "python", "scripts/check_artifacts.py"),
+    ("uv", "run", "python", "scripts/gen_api_docs.py", "--check"),
     ("uv", "run", "python", "scripts/gen_formalism_ledger.py", "--check"),
 )
 

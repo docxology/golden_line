@@ -8,7 +8,7 @@ Golden Line is a small, inspectable directional instrument. The registry is in
 `src/golden_line/figures/` package (invoked through `scripts/build_figures.py`).
 
 - [Standalone guide](standalone.md) for a fresh checkout and its boundaries.
-- [API index](api/README.md) for public Python exports and local verification entry points.
+- [API index](api/README.md) for public Python exports, generated module reference pages, and local verification entry points.
 - [Manuscript source](manuscript/README.md) and [pinned render recipe](development.md#rendering-the-manuscript-external-toolchain).
 - [Claim boundaries](claim_boundaries.md) and [optional evidence records](evidence-records.md).
 - [Open work](TODO.md), [release index](releases/README.md), and the [changelog](../CHANGELOG.md).

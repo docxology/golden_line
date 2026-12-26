@@ -22,3 +22,21 @@ jobs:
         with:
           name: evidence-${{ matrix.python }}-${{ github.sha }}
           path: output/evidence/
+  quality:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ['3.11', '3.15']
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # actions/checkout@v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # astral-sh/setup-uv@v10.4.2
+        with:
+          python-version: ${{ matrix.python }}
+      - run: sudo apt-get update && sudo apt-get install -y librsvg2-bin
+      - run: uv sync --locked
+      - run: uv run --no-sync ruff check src tests scripts
+      - run: uv run --no-sync ruff format --check src tests scripts
+      - run: uv run --no-sync mypy src/golden_line
+      - run: uv run --no-sync python scripts/gen_api_docs.py --check
+      - run: uv run --no-sync pytest tests/ --cov=src --cov-fail-under=90 --cov-report=term-missing

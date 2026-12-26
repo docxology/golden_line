@@ -5,9 +5,19 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
+from golden_line.figures import FIGURES
+
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 MANUSCRIPT = PROJECT_ROOT / "docs" / "manuscript"
 BIBLIOGRAPHY = MANUSCRIPT / "references.bib"
+LEGACY_MANUSCRIPT_DIR = PROJECT_ROOT / "docs" / "releases" / "legacy-manuscript"
+LEGACY_MANUSCRIPT = LEGACY_MANUSCRIPT_DIR / "02a_formalism.md"
+LEGACY_ASSETS = LEGACY_MANUSCRIPT_DIR / "ASSETS.md"
+_LEGACY_ASSET_ROW = re.compile(
+    r"^\|\s*`(?P<legacy>\.\./output/figures/[^`]+)`\s*\|\s*"
+    r"`(?P<current>output/figures/[^`]+)`\s*\|",
+    re.MULTILINE,
+)
 
 #: Generated, vendored, and tooling trees are not authored documentation.
 SKIP_DIRS = frozenset(
@@ -75,6 +85,44 @@ def _located(path: Path, line: int, target: str) -> str:
     return f"{path.relative_to(PROJECT_ROOT)}:{line} -> {target}"
 
 
+def _legacy_asset_map() -> dict[str, str]:
+    """Read the documented legacy-reference to current-figure mapping."""
+
+    assert LEGACY_ASSETS.is_file(), f"missing {LEGACY_ASSETS.relative_to(PROJECT_ROOT)}"
+    mappings = {
+        match.group("legacy"): match.group("current")
+        for match in _LEGACY_ASSET_ROW.finditer(
+            LEGACY_ASSETS.read_text(encoding="utf-8")
+        )
+    }
+    assert mappings, "legacy assets page documents no figure mappings"
+    return mappings
+
+
+def _legacy_figure_status(
+    path: Path, line: int, target: str, mapping: dict[str, str]
+) -> str | None:
+    """Classify a legacy snapshot link: None if not legacy, "" if documented."""
+
+    if path.parent != LEGACY_MANUSCRIPT_DIR or not target.startswith(
+        "../output/figures/"
+    ):
+        return None
+    current = mapping.get(target)
+    if current is None:
+        return (
+            f"{_located(path, line, target)} (undocumented legacy figure link; "
+            "map it in docs/releases/legacy-manuscript/ASSETS.md)"
+        )
+    current_path = PROJECT_ROOT / current
+    if not current_path.is_file():
+        return (
+            f"{_located(path, line, target)} (documented replacement "
+            f"{current} is missing; run scripts/build_figures.py)"
+        )
+    return ""
+
+
 def test_no_relative_link_escapes_the_repository_root() -> None:
     """A link out of the repository is a dependency on a checkout we do not ship.
 
@@ -101,19 +149,48 @@ def test_every_relative_link_resolves_to_a_file_that_ships() -> None:
     """Links that stay inside the repository must also point at something real."""
 
     broken = []
+    legacy_map = _legacy_asset_map()
     for path, line, target in _relative_links():
         without_anchor = target.split("#")[0]
         if not without_anchor:
             continue
         if (path.parent / without_anchor).exists():
             continue
-        if re.search(r"^(?:\.\./)+output/", without_anchor):
-            # The manuscript embeds its plates with an ``../output/`` prefix
-            # that crosses the docs-first layout boundary; ``output/`` is
-            # disposable and is gated by the figure-build tests, not here.
+        legacy_status = _legacy_figure_status(path, line, without_anchor, legacy_map)
+        if legacy_status is not None:
+            if legacy_status:
+                broken.append(legacy_status)
             continue
+        if re.search(r"^(?:\.\./)+output/", without_anchor):
+            # The maintained manuscript embeds its plates outside the docs
+            # tree; tests/test_manuscript_images.py and the artifact gate
+            # verify those targets against the figure builder.
+            source_dir = path.parent.relative_to(PROJECT_ROOT).as_posix()
+            if source_dir == "docs/manuscript":
+                continue
         broken.append(_located(path, line, target))
     assert not broken, "relative links point at absent files: " + ", ".join(broken)
+
+
+def test_legacy_manuscript_figure_links_are_documented_and_resolve() -> None:
+    """Archived snapshot links are allowed only through the assets map."""
+
+    mapping = _legacy_asset_map()
+    targets = re.findall(
+        r"!\[[^\]]*\]\(([^)]+)\)",
+        LEGACY_MANUSCRIPT.read_text(encoding="utf-8"),
+    )
+    assert targets
+    assert set(targets) == set(mapping)
+    figures_dir = (PROJECT_ROOT / "output" / "figures").resolve()
+    builder_pngs = {f"{name}.png" for name, *_ in FIGURES}
+    for target in targets:
+        current = mapping[target]
+        assert current.startswith("output/figures/")
+        current_path = (PROJECT_ROOT / current).resolve()
+        assert current_path.parent == figures_dir
+        assert current_path.name in builder_pngs, current
+        assert current_path.is_file(), current
 
 
 def _bibliography_keys() -> frozenset[str]:

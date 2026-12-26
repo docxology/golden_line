@@ -1,3 +1,5 @@
+"""Provenance and conflict records for declared observations."""
+
 import json
 from dataclasses import asdict, dataclass
 

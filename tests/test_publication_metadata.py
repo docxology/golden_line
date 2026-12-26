@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+import fnmatch
 import json
 import re
-from pathlib import Path
+import tomllib
+from pathlib import Path, PurePosixPath
 
 import yaml
 
@@ -15,6 +17,9 @@ CITATION = ROOT / "CITATION.cff"
 ZENODO = ROOT / ".zenodo.json"
 CONFIG = ROOT / "docs" / "manuscript" / "config.yaml"
 LICENSE = ROOT / "LICENSE"
+REUSE = ROOT / "REUSE.toml"
+MIT_LICENSE = ROOT / "LICENSES" / "MIT.txt"
+CC_LICENSE = ROOT / "LICENSES" / "CC-BY-4.0.txt"
 
 SELF = "golden_line"
 # Retained citation cohort, not an exhaustive membership declaration.
@@ -176,6 +181,95 @@ def test_the_license_declares_both_halves() -> None:
     assert "CC BY 4.0" in text or "CC-BY-4.0" in text
     assert "creativecommons.org/licenses/by/4.0" in text
     assert "Permission is hereby granted, free of charge" in text
+
+
+def test_pyproject_declares_dual_license_metadata() -> None:
+    project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))[
+        "project"
+    ]
+    assert project["license"] == "MIT AND CC-BY-4.0"
+    license_files = project["license-files"]
+    assert set(license_files) == {
+        "LICENSE",
+        "LICENSES/MIT.txt",
+        "LICENSES/CC-BY-4.0.txt",
+    }
+    for relative in license_files:
+        assert (ROOT / relative).is_file(), relative
+
+
+def test_license_texts_match_root_license() -> None:
+    root_text = LICENSE.read_text(encoding="utf-8")
+    mit_text = MIT_LICENSE.read_text(encoding="utf-8")
+    cc_text = CC_LICENSE.read_text(encoding="utf-8")
+    assert "MIT License" in mit_text
+    assert "Copyright (c) 2026 Daniel Ari Friedman" in mit_text
+    assert "Permission is hereby granted, free of charge" in mit_text
+    _, mit_section = root_text.split("---\n\n", 1)
+    assert mit_section.strip() == mit_text.strip()
+    assert len(cc_text) > 10_000
+    assert cc_text.startswith("Attribution 4.0 International")
+    assert "Creative Commons Attribution 4.0 International Public License" in cc_text
+    for number in range(1, 9):
+        assert f"Section {number} --" in cc_text
+    assert "creativecommons.org/licenses/by/4.0/legalcode" in root_text
+
+
+def test_reuse_map_covers_paths_with_valid_identifiers() -> None:
+    data = tomllib.loads(REUSE.read_text(encoding="utf-8"))
+    assert data["version"] == 1
+    annotations = data["annotations"]
+    assert annotations
+    parsed: list[tuple[list[str], str]] = []
+    allowed = {"MIT", "CC-BY-4.0"}
+    for annotation in annotations:
+        raw_paths = annotation["path"]
+        paths = [raw_paths] if isinstance(raw_paths, str) else list(raw_paths)
+        assert paths
+        for pattern in paths:
+            assert not pattern.startswith("/")
+            assert ".." not in PurePosixPath(pattern).parts
+            assert list(ROOT.glob(pattern)), pattern
+        copyrights = annotation["SPDX-FileCopyrightText"]
+        if isinstance(copyrights, str):
+            copyrights = [copyrights]
+        assert copyrights
+        assert all(isinstance(item, str) and item.strip() for item in copyrights)
+        expression = annotation["SPDX-License-Identifier"]
+        identifiers = [
+            part.strip() for part in re.split(r"\s+(?:AND|OR)\s+", expression)
+        ]
+        assert identifiers
+        assert set(identifiers) <= allowed
+        for identifier in identifiers:
+            text_path = ROOT / "LICENSES" / f"{identifier}.txt"
+            assert text_path.is_file()
+            assert text_path.stat().st_size > 0
+        parsed.append((paths, expression))
+    expected = {
+        "src/golden_line/progress.py": "MIT",
+        "tests/test_publication_metadata.py": "MIT",
+        "scripts/check_artifacts.py": "MIT",
+        "pyproject.toml": "MIT",
+        ".github/workflows/validate.yml": "MIT",
+        "docs/manuscript/02a_formalism.md": "CC-BY-4.0",
+        "docs/api/README.md": "CC-BY-4.0",
+        "data/claim_ledger.yaml": "CC-BY-4.0",
+        "output/figures/horizon_decision_path.png": "CC-BY-4.0",
+        "docs/assets/architecture-overview.svg": "CC-BY-4.0",
+        "README.md": "CC-BY-4.0",
+        "CITATION.cff": "CC-BY-4.0",
+        "LICENSE": "MIT AND CC-BY-4.0",
+    }
+    for relative, expected_id in expected.items():
+        assert (ROOT / relative).is_file(), relative
+        matching = [
+            expression
+            for paths, expression in parsed
+            if any(fnmatch.fnmatchcase(relative, pattern) for pattern in paths)
+        ]
+        assert matching, relative
+        assert matching[-1] == expected_id, relative
 
 
 def test_no_absolute_local_path_is_shipped() -> None:

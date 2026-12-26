@@ -7,6 +7,7 @@ contracts.
 ## Test modules
 
 - `test_api.py` — imports, version markers, public surface
+- `test_api_docs.py` — generated API reference drift and public export coverage
 - `test_golden_line.py` — core package smoke and default call forms
 - `test_registry.py` — aspiration registry, lookups, and digest
 - `test_invariants.py` — structural checks and planted-bad cases

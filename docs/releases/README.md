@@ -12,6 +12,8 @@ Use the [changelog](../../CHANGELOG.md) for the version history and the
 
 The [legacy manuscript guide](legacy-manuscript/README.md) identifies the
 [preserved formalism file](legacy-manuscript/02a_formalism.md) and its former
-location. The file retains the figure paths from that layout. The
-[maintained manuscript](../manuscript/README.md) is the source selected by the
-[pinned Template render recipe](../development.md#rendering-the-manuscript-external-toolchain).
+location. The file retains the figure paths from that layout; the
+[legacy assets note](legacy-manuscript/ASSETS.md) maps those archived
+references to the current generated figures without byte-editing the snapshot.
+The [maintained manuscript](../manuscript/README.md) is the source selected by
+the [pinned Template render recipe](../development.md#rendering-the-manuscript-external-toolchain).

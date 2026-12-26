@@ -32,6 +32,14 @@ DOI `10.5281/zenodo.22833506`, was verified against the Zenodo API on
 `docs/manuscript/config.yaml`; `tests/test_publication_metadata.py` fails if they
 disagree.
 
+## Licensing
+
+Code in `src/`, `tests/`, and `scripts/` is licensed under MIT; prose,
+manuscripts, documentation, data ledgers, and figures are licensed under
+CC BY 4.0. [LICENSE](../LICENSE) states the split, [REUSE.toml](../REUSE.toml)
+maps repository paths, and [LICENSES/](../LICENSES/) carries both full texts.
+`CITATION.cff` lists the same two SPDX identifiers (`MIT` and `CC-BY-4.0`).
+
 ## Persistent Identifiers and Verification
 
 Verify the actual archive record's repository, tag, version, and contents before
@@ -100,10 +108,10 @@ release, not as a step still pending.
 
 - [ ] Every gate in `AGENTS.md` green on a clean checkout.
 - [ ] The `Standalone validation` workflow is `active` and `main` requires its
-      `no-sibling-checkout` matrix checks before merge
+      `no-sibling-checkout` matrix and `quality` checks before merge
       (`gh workflow view validate.yml`; `gh api
       repos/docxology/golden_line/branches/main/protection`).
-- [ ] `LICENSE` present and accurate.
+- [ ] `LICENSE`, `LICENSES/`, and `REUSE.toml` present and accurate.
 - [ ] No absolute local paths, secrets, or private-project names in any tracked
       file (`tests/test_publication_metadata.py` checks the first of these).
 - [ ] Review newly published Git history for disclosure. The fresh initial-release
