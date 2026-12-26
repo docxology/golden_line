@@ -45,3 +45,18 @@ metadata:
   license: "CC-BY-4.0 (prose, data, figures); MIT (code)"
   status: "living document — versioned and revisable"
   geometry: "left=0.33in,right=0.33in,top=0.58in,bottom=0.58in"
+files:
+- 00_abstract.md
+- 01_introduction.md
+- 01b_line_set_relationship.md
+- 02_method.md
+- 02a_formalism.md
+- 02b_scholarship.md
+- 02c_evidence_protocol.md
+- 03_aspirations.md
+- 04_examples.md
+- 04a_batch_reading.md
+- 05_limits.md
+- 06_conclusion.md
+- 99_references.md
+- preamble.md
