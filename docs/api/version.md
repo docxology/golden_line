@@ -12,7 +12,7 @@ Source: [`src/golden_line/version.py`](../../src/golden_line/version.py)
 
 ## Package exports
 
-Exported from `golden_line`: `REGISTRY_VERSION`, `__version__`.
+Exported from `golden_line`: `REGISTRY_VERSION`.
 
 ## Constants
 
@@ -20,10 +20,4 @@ Exported from `golden_line`: `REGISTRY_VERSION`, `__version__`.
 
 ```python
 REGISTRY_VERSION = '2026.07.18'
-```
-
-### `__version__`
-
-```python
-__version__ = '0.7.0'
 ```
