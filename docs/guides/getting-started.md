@@ -1,6 +1,6 @@
 # Getting started
 
-Publication: Golden Line — Daniel Ari Friedman. Previously verified source archive (v0.6.2): 10.5281/zenodo.24069424 · Current citation: docs/publication.md · Cite this work
+Publication: Golden Line — Daniel Ari Friedman. Previously verified source archive (v0.6.2): 10.5281/zenodo.24069424 · Current citation: [docs/publication.md](../publication.md) · Cite this work
 
 ## Run the local checks
 

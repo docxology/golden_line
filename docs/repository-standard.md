@@ -2,9 +2,9 @@
 
 This document is the normative standard for repositories in the `docxology`
 fleet. It is aligned with `docxology/template` (the manuscript-rendering and
-research-codebase meta-repo) and demonstrated by this repository,
-`docxology/template_docxology_public`. The conformance checker in
-`src/template_docxology_public/compliance.py` and `compliance_profile.yaml`
+research-codebase meta-repo) and demonstrated by
+`docxology/template_docxology_public`. The canonical conformance checker in
+`docxology/template_docxology_public` and `compliance_profile.yaml`
 implement the machine-checkable subset.
 
 Requirement words: **MUST** = required (checker failure if absent),
@@ -27,7 +27,7 @@ Requirement words: **MUST** = required (checker failure if absent),
 | File | Requirement | Purpose |
 | --- | --- | --- |
 | `README.md` | MUST | Front door; MUST mention docs (`docs/`), tests, license, and citation |
-| `LICENSE` | MUST | OSI-approved license (Apache-2.0 for docxology) |
+| `LICENSE` | MUST | OSI-approved license (dual MIT/CC-BY-4.0 for this repository) |
 | `CITATION.cff` | MUST | CFF 1.2.0 with `title`, `authors`, `license`, `repository-code`, `version` |
 | `CHANGELOG.md` | MUST | Keep a Changelog format; newest released heading matches the package version; keeps `Unreleased` (SHOULD) |
 | `AGENTS.md` | MUST | Working rules for human and AI contributors |
@@ -76,8 +76,9 @@ Additional rules:
 - Rendered output belongs under `output/manuscript/` (ignored, regenerable) and
   MUST include a deterministic `render_manifest.json` with SHA-256 digests of
   sources, bibliography, config, and outputs.
-- `scripts/render_manuscript.py` (or an equivalent documented script) MUST
-  validate, render, and verify (`--check`) the manuscript offline.
+- The canonical `docxology/template_docxology_public` render pipeline (or an
+  equivalent documented script) MUST validate, render, and verify (`--check`)
+  the manuscript offline.
 - `config.yaml` metadata is compatible with the rendering pipeline in
   `docxology/template`; repositories migrating from the template MUST keep the
   hydrated sources and figure/evidence registries consistent with what the
@@ -89,7 +90,7 @@ Additional rules:
   generated.
 - `docs/api/index.md` SHOULD be a complete API reference generated from the
   package (for Python: modules, public functions, signatures, summaries).
-- Generated API docs MUST be reproducible: `scripts/build_api_docs.py --check`
+- Generated API docs MUST be reproducible: `scripts/gen_api_docs.py --check`
   MUST fail when committed docs differ from generator output. Never hand-edit
   generated API docs.
 
@@ -125,8 +126,9 @@ Additional rules:
 
 ## 8. Licensing, citation, and integrity
 
-- LICENSE MUST be OSI-approved; docxology defaults to Apache-2.0 for code and
-  mixed public repositories unless a repository declares otherwise.
+- LICENSE MUST be OSI-approved; each repository declares its own code and
+  prose license set consistently in `LICENSE`, `CITATION.cff`, and
+  `pyproject.toml`.
 - `CITATION.cff` MUST carry accurate title, authors, repository code, license,
   and version; DOIs MUST NOT be invented.
 - `AGENTS.md` MUST prohibit secrets in tracked files, force-pushes, moving
@@ -150,11 +152,9 @@ meta-repo. Compliance with its conventions means, at minimum:
 
 Run the checker against one repository or a directory of checkouts:
 
-```bash
-python scripts/check_compliance.py --root /path/to/repo
-python scripts/check_compliance.py --root /path/to/repo --json
-python scripts/check_compliance.py --fleet /path/to/docxology/Public
-```
+Run the canonical compliance checker distributed in
+`docxology/template_docxology_public` against a repository checkout or a
+directory of checkouts.
 
 Discovery issues across the fleet use five severity labels in the title prefix:
 
@@ -175,4 +175,4 @@ Discovery issues across the fleet use five severity labels in the title prefix:
 - [ ] scripts: version check, API docs check, manuscript validate/render/check, compliance check
 - [ ] tests/ with real tests; .github/workflows CI runs tests and checks
 - [ ] Version consistent in pyproject, package, CITATION.cff, CHANGELOG.md
-- [ ] `python scripts/check_compliance.py --root .` passes all required checks
+- [ ] the canonical compliance checker in `docxology/template_docxology_public` passes for this repository

@@ -9,6 +9,8 @@ path = [
     "src/**",
     "tests/**",
     "scripts/**",
+    "run.sh",
+    "LICENSES/MIT.txt",
     "pyproject.toml",
     "uv.lock",
     "domain_profile.yaml",
@@ -40,8 +42,12 @@ path = [
     "README.md",
     "CHANGELOG.md",
     "AGENTS.md",
+    "CONTRIBUTING.md",
     "CITATION.cff",
     ".zenodo.json",
+    "codemeta.json",
+    "compliance_profile.yaml",
+    "LICENSES/CC-BY-4.0.txt",
 ]
 precedence = "override"
 SPDX-FileCopyrightText = "2026 Daniel Ari Friedman"

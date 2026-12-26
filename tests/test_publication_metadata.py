@@ -5,9 +5,12 @@ from __future__ import annotations
 import fnmatch
 import json
 import re
+import shutil
+import subprocess
 import tomllib
 from pathlib import Path, PurePosixPath
 
+import pytest
 import yaml
 
 from golden_line import __version__
@@ -316,3 +319,91 @@ def test_no_absolute_local_path_is_shipped() -> None:
         if _home_parent in content:
             offenders.append(str(path.relative_to(ROOT)))
     assert not offenders, f"absolute local paths in: {offenders}"
+
+
+def test_codemeta_matches_citation_pyproject_and_license() -> None:
+    codemeta = json.loads((ROOT / "codemeta.json").read_text(encoding="utf-8"))
+    assert codemeta["name"] == SELF
+    assert codemeta["version"] == __version__
+    assert codemeta["codeRepository"] == f"https://github.com/docxology/{SELF}"
+    assert codemeta["license"] == [
+        "https://spdx.org/licenses/MIT",
+        "https://spdx.org/licenses/CC-BY-4.0",
+    ]
+    assert codemeta["datePublished"] == _cff_field("date-released")
+    assert "dateCreated" not in codemeta
+    assert "compliance-" not in json.dumps(codemeta)
+
+
+def test_active_files_do_not_leak_a_compliance_repository_name() -> None:
+    for relative in (
+        "CONTRIBUTING.md",
+        "codemeta.json",
+        "docs/verification.md",
+        "docs/documentation-index.md",
+        "docs/guides/versioning-and-releases.md",
+        "docs/releases/v0.7.0.md",
+    ):
+        text = (ROOT / relative).read_text(encoding="utf-8")
+        assert "compliance-golden_line" not in text, relative
+
+
+def test_changelog_has_one_current_version_heading_and_unreleased_section() -> None:
+    text = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
+    assert "## [Unreleased]" in text
+    released = re.findall(r"^## (?:\[)?(\d+\.\d+\.\d+)", text, re.MULTILINE)
+    assert released
+    assert released[0] == __version__
+    assert len(released) == len(set(released))
+    assert "## [0.7.0] - 2026-12-26" not in text
+    assert "## 0.7.0 — 2026-11-09" in text
+    unreleased, _, remainder = text.partition("## 0.7.0")
+    assert "Align repository metadata" in unreleased
+    assert "Align repository metadata" not in remainder
+
+
+def _reuse_annotations() -> list[tuple[list[str], str]]:
+    data = tomllib.loads(REUSE.read_text(encoding="utf-8"))
+    parsed: list[tuple[list[str], str]] = []
+    for annotation in data["annotations"]:
+        raw_paths = annotation["path"]
+        paths = [raw_paths] if isinstance(raw_paths, str) else list(raw_paths)
+        parsed.append((paths, annotation["SPDX-License-Identifier"]))
+    return parsed
+
+
+def _tracked_paths() -> list[str]:
+    if shutil.which("git") is None:
+        pytest.skip("git is not installed, so tracked paths cannot be enumerated")
+    result = subprocess.run(
+        ["git", "ls-files", "-z"],
+        cwd=ROOT,
+        capture_output=True,
+        timeout=60,
+        check=True,
+    )
+    return [item.decode("utf-8") for item in result.stdout.split(b"\0") if item]
+
+
+def _uncovered_paths(
+    paths: list[str], annotations: list[tuple[list[str], str]]
+) -> list[str]:
+    uncovered = []
+    for relative in paths:
+        if not any(
+            fnmatch.fnmatchcase(relative, pattern)
+            for patterns, _expression in annotations
+            for pattern in patterns
+        ):
+            uncovered.append(relative)
+    return uncovered
+
+
+def test_reuse_map_covers_every_tracked_path_and_rejects_an_unmapped_file() -> None:
+    annotations = _reuse_annotations()
+    tracked = _tracked_paths()
+    assert len(tracked) >= 100, "a truncated file list would make this vacuous"
+    assert _uncovered_paths(tracked, annotations) == []
+    assert _uncovered_paths(["unmapped/tracked_file.txt"], annotations) == [
+        "unmapped/tracked_file.txt"
+    ]

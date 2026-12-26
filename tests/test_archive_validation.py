@@ -294,3 +294,28 @@ def test_decoder_rejects_surrogates_at_text_boundary_before_utf8_hashing(locatio
     with pytest.raises(ValueError) as caught:
         gl.decode_archive(data, gl.canonical_envelope(gl.report_envelope(report)))
     assert not isinstance(caught.value.__cause__, UnicodeError)
+
+
+def test_decode_rejects_duplicate_json_keys_at_every_depth():
+    report = gl.progress_report(
+        [gl.HorizonEntry(gl.GOLDEN_ASPIRATIONS[0].id)], as_of="2026-10-20"
+    )
+    archive = gl.canonical_archive(report)
+    envelope = gl.canonical_envelope(gl.report_envelope(report))
+    top_duplicate = archive.replace(
+        '"schema_version":"golden-line.archive/1.0"',
+        '"schema_version":"golden-line.archive/1.0","schema_version":"golden-line.archive/1.0"',
+        1,
+    )
+    assert top_duplicate != archive
+    with pytest.raises(ValueError, match="duplicate JSON object key"):
+        gl.decode_archive(top_duplicate, envelope)
+    nested_duplicate = archive.replace(
+        '"as_of":"2026-10-20"',
+        '"as_of":"2026-10-20","as_of":"2026-10-20"',
+        1,
+    )
+    assert nested_duplicate != archive
+    with pytest.raises(ValueError, match="duplicate JSON object key"):
+        gl.decode_archive(nested_duplicate, envelope)
+    assert gl.decode_archive(archive, envelope) == report

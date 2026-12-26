@@ -14,6 +14,7 @@ from golden_line.api_docs import (
     check_api_docs,
     generated_pages,
     public_exports,
+    render_index_page,
     render_module_page,
     write_api_docs,
 )
@@ -50,6 +51,10 @@ def test_generated_pages_cover_public_modules_and_exports() -> None:
         "python -m golden_line.release_evidence"
         in pages["docs/api/release_evidence.md"]
     )
+    index = pages["docs/api/index.md"]
+    assert index == render_index_page()
+    for module in GENERATED_MODULES:
+        assert f"]({module}.md)" in index
 
 
 def test_generated_pages_are_deterministic_and_free_of_machine_paths() -> None:
@@ -78,18 +83,28 @@ def test_drift_check_detects_stale_missing_and_unlinked_pages(tmp_path: Path) ->
     assert check_api_docs(clone) == ["missing generated API page: docs/api/version.md"]
     write_api_docs(clone)
     readme = clone / "docs" / "api" / "README.md"
+    original_readme = readme.read_text(encoding="utf-8")
     readme.write_text(
-        readme.read_text(encoding="utf-8").replace("](analysis.md)", "](missing.md)"),
+        original_readme.replace("](analysis.md)", "](missing.md)"),
         encoding="utf-8",
     )
     assert check_api_docs(clone) == ["docs/api/README.md does not link to analysis.md"]
+    readme.write_text(original_readme, encoding="utf-8")
+    write_api_docs(clone)
+    index_page = clone / "docs" / "api" / "index.md"
+    index_page.write_text("# stale index\n", encoding="utf-8")
+    assert check_api_docs(clone) == ["stale generated API page: docs/api/index.md"]
+    write_api_docs(clone)
+    readme.write_text(
+        original_readme.replace("](index.md)", "](missing.md)"),
+        encoding="utf-8",
+    )
+    assert check_api_docs(clone) == ["docs/api/README.md does not link to index.md"]
+    readme.write_text(original_readme, encoding="utf-8")
     (clone / "docs" / "api" / "stale-module.md").write_text(
         "# stale\n", encoding="utf-8"
     )
-    assert check_api_docs(clone) == [
-        "docs/api/README.md does not link to analysis.md",
-        "unexpected API page: docs/api/stale-module.md",
-    ]
+    assert check_api_docs(clone) == ["unexpected API page: docs/api/stale-module.md"]
 
 
 def test_write_api_docs_regenerates_modified_pages(tmp_path: Path) -> None:
@@ -97,7 +112,7 @@ def test_write_api_docs_regenerates_modified_pages(tmp_path: Path) -> None:
     page = clone / "docs" / "api" / "models.md"
     page.write_text("# outdated\n", encoding="utf-8")
     written = write_api_docs(clone)
-    assert len(written) == len(GENERATED_MODULES)
+    assert len(written) == len(GENERATED_MODULES) + 1
     assert check_api_docs(clone) == []
     assert page.read_text(encoding="utf-8") == render_module_page("models", clone)
 
