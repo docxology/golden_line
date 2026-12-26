@@ -1,5 +1,11 @@
 # Changelog
 
+
+## [0.7.0] - 2026-12-25
+
+### Changed
+
+- Align version metadata and repository standard files.
 ## 0.7.0 — 2026-11-09
 
 - Distinguish unavailable normalized intake custody (`None`) on native-only

@@ -39,3 +39,5 @@ surface. Follow the module links for signatures and return contracts.
 Use the [development guide](../development.md) for the full local command set
 and pinned PDF, HTML and EPUB rendering sequence. The
 [architecture guide](../architecture.md) follows the runtime data flow.
+
+- [Generated API index](index.md)
