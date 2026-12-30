@@ -64,3 +64,9 @@ severity_levels:
   - medium
   - minor
   - ambitious
+
+# ASSETS.md maps the four original figure links to maintained plates.
+# Only these byte-preserved sources use the archive checks in tests/test_standalone_contract.py.
+links:
+  exclude:
+    - docs/releases/legacy-manuscript/02a_formalism.md
