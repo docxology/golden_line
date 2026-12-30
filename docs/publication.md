@@ -2,11 +2,11 @@
 
 ## How to cite
 
-For source version 0.7.0, use the repository citation until an archive for that
-exact edition is independently verified:
+For development version 2026.12.29, include the exact Git revision in the repository citation.
+The earlier release 0.7.0 retains its November 9, 2026 date.
 
 > Friedman, D. A. (2026). *Golden Line: Toward What Matters* (version
-> 0.7.0) [Software source]. GitHub.
+> 2026.12.29) [Software source]. GitHub.
 > <https://github.com/docxology/golden_line>
 
 BibTeX:
@@ -15,7 +15,7 @@ BibTeX:
 @software{friedman_golden_line_2026,
   author  = {Friedman, Daniel Ari},
   title   = {Golden Line: Toward What Matters},
-  version = {0.7.0},
+  version = {2026.12.29},
   year    = {2026},
   url     = {https://github.com/docxology/golden_line}
 }
@@ -27,7 +27,7 @@ not version 0.7.0 or a standalone rendered manuscript. Historical edition 0.4.1,
 DOI `10.5281/zenodo.22833506`, was verified against the Zenodo API on
 2026-10-21 and remains a separate prior-edition reference.
 
-`CITATION.cff` carries the release metadata in machine-readable form, and
+`CITATION.cff` carries development metadata in machine-readable form, and
 `.zenodo.json` carries the deposit metadata. The version authority is
 `docs/manuscript/config.yaml`; `tests/test_publication_metadata.py` fails if they
 disagree.

@@ -12,7 +12,7 @@ python scripts/gen_api_docs.py --check
 | Tests | `python -m pytest -q` |
 | Manuscript sources | files listed in `docs/manuscript/config.yaml` exist, are non-empty, and contain no unresolved placeholders |
 | Documentation | `docs/` pages and local links resolve |
-| Versioning | version `0.7.0` is consistent across metadata files |
+| Versioning | version `2026.12.29` is consistent across metadata files |
 | API index | `python scripts/gen_api_docs.py --check` confirms `docs/api/index.md` and module pages are current |
 
 ## Expected results

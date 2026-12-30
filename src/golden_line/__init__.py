@@ -73,7 +73,7 @@ from .serialization import (
 from .validation import RegistryValidationError, ValidationIssue, validate_registry
 from .version import REGISTRY_VERSION
 
-__version__ = "0.7.0"
+__version__ = "2026.12.29"
 
 __all__ = [  # noqa: RUF022  # isort-style order conflicts with the repo's plain-sorted() gate
     "ARCHIVE_SCHEMA",

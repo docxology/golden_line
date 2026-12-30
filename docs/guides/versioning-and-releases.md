@@ -1,10 +1,10 @@
 # Versioning and releases
 
-`golden_line` uses Semantic Versioning (or CalVer `YYYY.MM.DD[.N]`). The version
+`golden_line` uses calendar versioning (`YYYY.MM.DD[.N]`). The version
 must agree in `pyproject.toml`, the package `__version__` when present,
-`CITATION.cff`, and the newest released `CHANGELOG.md` heading.
+`CITATION.cff`, and the latest numbered `CHANGELOG.md` heading.
 
-Current version: `0.7.0`.
+The planned version is `2026.12.29`.
 
 Before release: regenerate derived docs, run tests, add release notes under
 `docs/releases/`, and tag only with maintainer authorization. Never move or

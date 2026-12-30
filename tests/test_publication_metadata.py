@@ -330,7 +330,9 @@ def test_codemeta_matches_citation_pyproject_and_license() -> None:
         "https://spdx.org/licenses/MIT",
         "https://spdx.org/licenses/CC-BY-4.0",
     ]
-    assert codemeta["datePublished"] == _cff_field("date-released")
+    assert "date-released:" not in CITATION.read_text().split("references:", 1)[0]
+    assert "datePublished" not in codemeta
+    assert codemeta["dateModified"] == "-".join(__version__.split(".")[:3])
     assert "dateCreated" not in codemeta
     assert "compliance-" not in json.dumps(codemeta)
 

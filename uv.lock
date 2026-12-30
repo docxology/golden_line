@@ -216,7 +216,7 @@ wheels = [
 
 [[package]]
 name = "golden-line"
-version = "0.7.0"
+version = "2026.12.29"
 source = { editable = "." }
 
 [package.dev-dependencies]
