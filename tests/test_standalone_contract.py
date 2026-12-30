@@ -2,8 +2,11 @@
 
 from __future__ import annotations
 
+import hashlib
 import re
 from pathlib import Path
+
+import yaml
 
 from golden_line.figures import FIGURES
 
@@ -175,6 +178,14 @@ def test_every_relative_link_resolves_to_a_file_that_ships() -> None:
 def test_legacy_manuscript_figure_links_are_documented_and_resolve() -> None:
     """Archived snapshot links are allowed only through the assets map."""
 
+    profile = (PROJECT_ROOT / "compliance_profile.yaml").read_text(encoding="utf-8")
+    assert len(re.findall(r"^links\s*:", profile, re.MULTILINE)) == 1
+    assert yaml.safe_load(profile)["links"]["exclude"] == [
+        LEGACY_MANUSCRIPT.relative_to(PROJECT_ROOT).as_posix()
+    ]
+    assert hashlib.sha256(LEGACY_MANUSCRIPT.read_bytes()).hexdigest() == (
+        "a6d8852fe50678c7d75089e26f1481fb759bf6cb3d2b4086826f326f4bd6b157"
+    )
     mapping = _legacy_asset_map()
     targets = re.findall(
         r"!\[[^\]]*\]\(([^)]+)\)",
@@ -185,6 +196,8 @@ def test_legacy_manuscript_figure_links_are_documented_and_resolve() -> None:
     figures_dir = (PROJECT_ROOT / "output" / "figures").resolve()
     builder_pngs = {f"{name}.png" for name, *_ in FIGURES}
     for target in targets:
+        original = (LEGACY_MANUSCRIPT.parent / target).resolve()
+        assert PROJECT_ROOT in original.parents and not original.exists(), target
         current = mapping[target]
         assert current.startswith("output/figures/")
         current_path = (PROJECT_ROOT / current).resolve()
