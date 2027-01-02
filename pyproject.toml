@@ -10,7 +10,7 @@ authors = [{name = "Daniel Ari Friedman", email = "daniel@activeinference.instit
 license = "MIT AND CC-BY-4.0"
 license-files = ["LICENSE", "LICENSES/MIT.txt", "LICENSES/CC-BY-4.0.txt"]
 requires-python = ">=3.11"
-dependencies = []
+dependencies = ["markdown-it-py>=4.0.0,<5"]
 
 [dependency-groups]
 dev = ["pytest>=9.1.0", "pytest-cov>=7.1.0", "ruff>=0.16.5", "mypy>=2.4.0", "jsonschema>=4.26.0", "pyyaml>=6.0.3"]

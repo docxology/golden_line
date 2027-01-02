@@ -3,7 +3,7 @@
 
 ## [Unreleased]
 
-- Ignore cross-references inside fenced code blocks whose fence markers have up to three leading spaces, so prose examples cannot satisfy the figure cross-reference gate.
+- Ignore figure references inside Markdown fenced examples and HTML block comments. Honor closing fence delimiters and preserve surrounding prose when a list item or block quote ends.
 
 ## [2026.12.29] (planned)
 

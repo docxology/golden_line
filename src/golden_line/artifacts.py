@@ -9,6 +9,8 @@ import subprocess
 from pathlib import Path
 from urllib.parse import urlsplit
 
+from markdown_it import MarkdownIt
+
 from golden_line.figures import (
     BUILD_PROVENANCE,
     FIGURE_REGISTRY_SCHEMA,
@@ -30,12 +32,20 @@ FIGURE_EMBED_RE = re.compile(
     r"(?:\s*\{#(?P<label>[^\s}]+)[^}]*\})?"
 )
 
-_FENCED_CODE = re.compile(r"^ {0,3}(```|~~~).*?^ {0,3}\1", re.MULTILINE | re.DOTALL)
 
-
-def _strip_fenced_code(text: str) -> str:
-    """Blank out fenced code blocks, preserving line count for reporting."""
-    return _FENCED_CODE.sub(lambda match: "\n" * match.group(0).count("\n"), text)
+def _without_markdown_examples(text: str) -> str:
+    """Blank fenced code and block comments without losing source line numbers."""
+    lines = text.split("\n")
+    for token in MarkdownIt("commonmark").parse(text):
+        if token.map and (
+            token.type == "fence"
+            or (
+                token.type == "html_block" and token.content.lstrip().startswith("<!--")
+            )
+        ):
+            start, end = token.map
+            lines[start:end] = [""] * (end - start)
+    return "\n".join(lines)
 
 
 def _has_cross_reference(text: str, label: str) -> bool:
@@ -135,7 +145,8 @@ def check_artifacts(project_root: Path | None = None) -> list[str]:
     except (OSError, UnicodeError) as exc:
         return issues + [f"manuscript is unreadable: {exc}"]
     stripped_texts = {
-        path: _strip_fenced_code(text) for path, text in manuscript_texts.items()
+        path: _without_markdown_examples(text)
+        for path, text in manuscript_texts.items()
     }
     manuscript_prose = "\n".join(stripped_texts.values())
     embeds: dict[str, list[tuple[Path, str]]] = {}
