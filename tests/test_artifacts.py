@@ -416,7 +416,9 @@ def test_examples_do_not_supply_references_or_hide_surrounding_prose(
     ]
 
 
-def test_figure_attributes_do_not_supply_a_prose_cross_reference(tmp_path: Path) -> None:
+def test_figure_attributes_do_not_supply_a_prose_cross_reference(
+    tmp_path: Path,
+) -> None:
     root = _artifact_root(tmp_path)
     hidden, visible = (figure[1] for figure in FIGURES[:2])
     paragraphs = []

@@ -56,7 +56,9 @@ def _scan_markdown(text: str) -> tuple[str, str]:
     lines = text.split("\n")
     prose = []
     markdown = MarkdownIt("commonmark")
-    markdown.inline.ruler.before("text", "figure_attributes", _consume_figure_attributes)
+    markdown.inline.ruler.before(
+        "text", "figure_attributes", _consume_figure_attributes
+    )
     for token in markdown.parse(text):
         if token.type == "inline":
             visible = []
