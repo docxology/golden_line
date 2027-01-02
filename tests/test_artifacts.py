@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from golden_line.artifacts import check_artifacts
+from golden_line.artifacts import _scan_markdown, check_artifacts
 from golden_line.figures import (
     BUILD_PROVENANCE,
     FIGURE_REGISTRY_SCHEMA,
@@ -440,6 +440,18 @@ def test_figure_attributes_do_not_supply_a_prose_cross_reference(
     assert check_artifacts(root) == [
         f"figure label has no prose cross-reference: {hidden}"
     ]
+
+
+@pytest.mark.parametrize(
+    "suffix",
+    [
+        " {#fig:sample title=\"[@fig:sample]\"}",
+        "{#fig:sample See [@fig:sample] in prose}",
+    ],
+)
+def test_figure_attribute_syntax_does_not_hide_brace_prose(suffix: str) -> None:
+    _, prose = _scan_markdown("![sample](sample.png)" + suffix)
+    assert "@fig:sample" in prose
 
 
 def test_label_prefix_does_not_satisfy_prose_cross_reference(
