@@ -416,6 +416,32 @@ def test_examples_do_not_supply_references_or_hide_surrounding_prose(
     ]
 
 
+def test_figure_attributes_do_not_supply_a_prose_cross_reference(
+    tmp_path: Path,
+) -> None:
+    root = _artifact_root(tmp_path)
+    hidden, visible = (figure[1] for figure in FIGURES[:2])
+    paragraphs = []
+    for name, label, *_ in FIGURES:
+        attributes = f"{{#{label} width=95%}}"
+        reference = f" See [@{label}] in prose."
+        if label == hidden:
+            attributes = f"{{#{label} width=95% title=\"Example **[@{hidden}]**\"}}"
+            reference = f" See [@{visible}] in surrounding prose."
+        elif label == visible:
+            reference = ""
+        paragraphs.append(
+            f"![caption](../output/figures/{name}.png){attributes}{reference}"
+        )
+
+    (root / "manuscript" / "00_test.md").write_text(
+        "\n\n".join(paragraphs), encoding="utf-8"
+    )
+    assert check_artifacts(root) == [
+        f"figure label has no prose cross-reference: {hidden}"
+    ]
+
+
 def test_label_prefix_does_not_satisfy_prose_cross_reference(
     tmp_path: Path,
 ) -> None:

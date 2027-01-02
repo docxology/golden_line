@@ -33,6 +33,11 @@ FIGURE_EMBED_RE = re.compile(
 )
 
 
+# MarkdownIt replaces source NULs, so this marker only comes from image tokens.
+_IMAGE_PROSE_MARKER = "\x00"
+_IMAGE_PROSE_RE = re.compile(r"\x00(?:\s*\{#[^\s}]+[^}]*\})?")
+
+
 def _scan_markdown(text: str) -> tuple[str, str]:
     """Return Markdown for embed checks and visible prose for cross-references."""
     lines = text.split("\n")
@@ -43,15 +48,13 @@ def _scan_markdown(text: str) -> tuple[str, str]:
             for child in token.children or []:
                 if child.type == "text":
                     visible.append(child.content)
+                elif child.type == "image":
+                    visible.append(_IMAGE_PROSE_MARKER)
                 elif child.type in {
-                    "code_inline",
-                    "html_inline",
-                    "image",
-                    "softbreak",
-                    "hardbreak",
+                    "code_inline", "html_inline", "softbreak", "hardbreak"
                 }:
                     visible.append(" ")
-            prose.append("".join(visible))
+            prose.append(_IMAGE_PROSE_RE.sub(" ", "".join(visible)))
         if token.map and (
             token.type in {"fence", "code_block"}
             or (
