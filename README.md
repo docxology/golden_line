@@ -192,8 +192,8 @@ verified prior source-archive identities belong in
 
 ## Quick start
 
-Python is the only language runtime required — the package declares no
-third-party dependencies. The figure build additionally needs one system tool,
+Python is the only language runtime required. The figure reference gate uses
+Markdown-it-py to identify fenced examples and block comments. The figure build additionally needs one system tool,
 `rsvg-convert` from librsvg (`brew install librsvg`,
 `apt-get install librsvg2-bin`); `scripts/build_figures.py` raises a clear
 error rather than degrading silently when it is missing.

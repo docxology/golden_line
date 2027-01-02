@@ -7,8 +7,8 @@ what it can do alone, and what it cannot.
 
 A copy of this repository is the whole instrument: the `golden_line` Python
 package, its tests, its documentation, its manuscript sources, its references,
-and its deterministic figure builders. The package declares no third-party
-Python dependencies and imports no sibling line project — `red_line`,
+and its deterministic figure builders. The figure reference gate uses
+Markdown-it-py. The package imports no sibling line project — `red_line`,
 `black_line`, `white_line`, and `line_set` are separate works with separate
 repositories, and none of them is installed, imported, or consulted at runtime.
 Links to them are orientation, not dependency.

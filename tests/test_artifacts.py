@@ -5,6 +5,8 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+import pytest
+
 from golden_line.artifacts import check_artifacts
 from golden_line.figures import (
     BUILD_PROVENANCE,
@@ -351,8 +353,9 @@ def test_embed_in_fenced_code_does_not_satisfy_label(tmp_path: Path) -> None:
     ]
 
 
+@pytest.mark.parametrize("indent", ["", " ", "  ", "   "])
 def test_cross_reference_in_fenced_code_does_not_satisfy_label(
-    tmp_path: Path,
+    tmp_path: Path, indent: str
 ) -> None:
     root = _artifact_root(tmp_path)
     dropped = FIGURES[0][1]
@@ -361,10 +364,52 @@ def test_cross_reference_in_fenced_code_does_not_satisfy_label(
         + ("" if label == dropped else f" see [@{label}]")
         for name, label, *_ in FIGURES
     )
-    body += f"\n\n```\nsee [@{dropped}]\n```\n"
+    body += f"\n\n{indent}```\nsee [@{dropped}]\n{indent}```\n"
     (root / "manuscript" / "00_test.md").write_text(body, encoding="utf-8")
     assert check_artifacts(root) == [
         f"figure label has no prose cross-reference: {dropped}"
+    ]
+
+
+@pytest.mark.parametrize(
+    "example",
+    [
+        pytest.param("  ```\n  see [@{hidden}]\n  ```", id="indented-fence"),
+        pytest.param(
+            "- Example:\n\n  ```\n  see [@{hidden}]\n  ```", id="closed-list-fence"
+        ),
+        pytest.param(
+            "- Example:\n\n  ```\n  see [@{hidden}]", id="unclosed-list-fence"
+        ),
+        pytest.param("> ```\n> see [@{hidden}]", id="unclosed-blockquote-fence"),
+        pytest.param("<!--\n   ```\nsee [@{hidden}]\n-->", id="comment-with-fence"),
+        pytest.param(
+            "```\n  ```example\nsee [@{hidden}]\n```", id="closer-with-trailing-text"
+        ),
+        pytest.param(
+            "~~~~\n~~~\nsee [@{hidden}]\n~~~~~", id="shorter-marker-in-long-fence"
+        ),
+        pytest.param("~~~\n```\nsee [@{hidden}]\n~~~", id="wrong-closer-marker"),
+    ],
+)
+def test_examples_do_not_supply_references_or_hide_surrounding_prose(
+    tmp_path: Path, example: str
+) -> None:
+    root = _artifact_root(tmp_path)
+    hidden, visible = (figure[1] for figure in FIGURES[:2])
+    body = " ".join(
+        f"![caption](../output/figures/{name}.png){{#{label} width=95%}}"
+        + ("" if label in (hidden, visible) else f" see [@{label}]")
+        for name, label, *_ in FIGURES
+    )
+    body += (
+        f"\n\n{example.format(hidden=hidden)}\n\n"
+        f"See [@{visible}] in prose after the example.\n\n"
+        "```\nAnother example with its own fence.\n```\n"
+    )
+    (root / "manuscript" / "00_test.md").write_text(body, encoding="utf-8")
+    assert check_artifacts(root) == [
+        f"figure label has no prose cross-reference: {hidden}"
     ]
 
 

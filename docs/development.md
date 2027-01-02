@@ -51,7 +51,9 @@ being embedded. Each manuscript embed is resolved relative to the file it came
 from and must target the generated figure's path inside `output/figures/`; a
 target outside that directory, a URL, a different figure, or a missing file is
 reported. Unexpected or unlabeled manuscript embeds are rejected, and prose
-cross-references are checked outside fenced code with identifier boundaries.
+cross-references are checked with identifier boundaries after CommonMark
+fenced blocks and HTML block comments are excluded. This preserves prose
+following examples in lists and block quotes.
 
 The gate also validates exact manifest cardinality, filename/label pairing,
 safe basenames and path containment, SVG bytes replayed from source, PNG bytes
