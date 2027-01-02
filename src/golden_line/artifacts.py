@@ -10,6 +10,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 from markdown_it import MarkdownIt
+from markdown_it.rules_inline.state_inline import StateInline
 
 from golden_line.figures import (
     BUILD_PROVENANCE,
@@ -33,28 +34,45 @@ FIGURE_EMBED_RE = re.compile(
 )
 
 
-# MarkdownIt replaces source NULs, so this marker only comes from image tokens.
-_IMAGE_PROSE_MARKER = "\x00"
-_IMAGE_PROSE_RE = re.compile(r"\x00(?:\s*\{#[^\s}]+[^}]*\})?")
+_FIGURE_ATTRIBUTES_RE = re.compile(
+    r"""[ \t]*\{#[^\s}'"]+(?:[^}'"\\]|"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|\\.)*\}"""
+)
+
+
+def _consume_figure_attributes(state: StateInline, silent: bool) -> bool:
+    """Recognize Pandoc attributes only directly after an actual Markdown image."""
+    if silent or state.pending or not state.tokens or state.tokens[-1].type != "image":
+        return False
+    match = _FIGURE_ATTRIBUTES_RE.match(state.src, state.pos, state.posMax)
+    if match is None:
+        return False
+    state.push("figure_attributes", "", 0)
+    state.pos = match.end()
+    return True
 
 
 def _scan_markdown(text: str) -> tuple[str, str]:
     """Return Markdown for embed checks and visible prose for cross-references."""
     lines = text.split("\n")
     prose = []
-    for token in MarkdownIt("commonmark").parse(text):
+    markdown = MarkdownIt("commonmark")
+    markdown.inline.ruler.before("text", "figure_attributes", _consume_figure_attributes)
+    for token in markdown.parse(text):
         if token.type == "inline":
             visible = []
             for child in token.children or []:
                 if child.type == "text":
                     visible.append(child.content)
-                elif child.type == "image":
-                    visible.append(_IMAGE_PROSE_MARKER)
                 elif child.type in {
-                    "code_inline", "html_inline", "softbreak", "hardbreak"
+                    "code_inline",
+                    "figure_attributes",
+                    "hardbreak",
+                    "html_inline",
+                    "image",
+                    "softbreak",
                 }:
                     visible.append(" ")
-            prose.append(_IMAGE_PROSE_RE.sub(" ", "".join(visible)))
+            prose.append("".join(visible))
         if token.map and (
             token.type in {"fence", "code_block"}
             or (
