@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from golden_line.artifacts import check_artifacts
+from golden_line.artifacts import _scan_markdown, check_artifacts
 from golden_line.figures import (
     BUILD_PROVENANCE,
     FIGURE_REGISTRY_SCHEMA,
@@ -374,6 +374,9 @@ def test_cross_reference_in_fenced_code_does_not_satisfy_label(
 @pytest.mark.parametrize(
     "example",
     [
+        pytest.param("Example: `[@{hidden}]`", id="inline-code"),
+        pytest.param("    see [@{hidden}]", id="indented-code"),
+        pytest.param("Example <!-- [@{hidden}] --> in prose.", id="inline-comment"),
         pytest.param("  ```\n  see [@{hidden}]\n  ```", id="indented-fence"),
         pytest.param(
             "- Example:\n\n  ```\n  see [@{hidden}]\n  ```", id="closed-list-fence"
@@ -404,13 +407,53 @@ def test_examples_do_not_supply_references_or_hide_surrounding_prose(
     )
     body += (
         f"\n\n{example.format(hidden=hidden)}\n\n"
-        f"See [@{visible}] in prose after the example.\n\n"
+        f"See **[@{visible}]** in prose after the example.\n\n"
         "```\nAnother example with its own fence.\n```\n"
     )
     (root / "manuscript" / "00_test.md").write_text(body, encoding="utf-8")
     assert check_artifacts(root) == [
         f"figure label has no prose cross-reference: {hidden}"
     ]
+
+
+def test_figure_attributes_do_not_supply_a_prose_cross_reference(
+    tmp_path: Path,
+) -> None:
+    root = _artifact_root(tmp_path)
+    hidden, visible = (figure[1] for figure in FIGURES[:2])
+    paragraphs = []
+    for name, label, *_ in FIGURES:
+        attributes = f"{{#{label} width=95%}}"
+        reference = f" See [@{label}] in prose."
+        if label == hidden:
+            attributes = (
+                f'{{#{label}\n  width=95% title="Brace }} and **[@{hidden}]**"}}'
+            )
+            reference = rf" \{{#literal See [@{visible}] in surrounding prose.}}"
+        elif label == visible:
+            reference = ""
+        paragraphs.append(
+            f"![caption](../output/figures/{name}.png){attributes}{reference}"
+        )
+
+    (root / "manuscript" / "00_test.md").write_text(
+        "\n\n".join(paragraphs), encoding="utf-8"
+    )
+    assert check_artifacts(root) == [
+        f"figure label has no prose cross-reference: {hidden}"
+    ]
+
+
+@pytest.mark.parametrize(
+    "suffix",
+    [
+        ' {#fig:sample title="[@fig:sample]"}',
+        "{#fig:sample See [@fig:sample] in prose}",
+    ],
+)
+def test_figure_attribute_syntax_does_not_hide_brace_prose(suffix: str) -> None:
+    _, prose = _scan_markdown("![sample](sample.png)" + suffix)
+    assert "@fig:sample" in prose
 
 
 def test_label_prefix_does_not_satisfy_prose_cross_reference(

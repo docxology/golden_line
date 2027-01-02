@@ -3,6 +3,8 @@
 
 ## [Unreleased]
 
+- Require visible Markdown prose for figure references. Code spans and indented code blocks cannot supply a citation.
+
 - Ignore figure references inside Markdown fenced examples and HTML block comments. Honor closing fence delimiters and preserve surrounding prose when a list item or block quote ends.
 
 ## [2026.12.29] (planned)
