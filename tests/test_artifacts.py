@@ -426,7 +426,9 @@ def test_figure_attributes_do_not_supply_a_prose_cross_reference(
         attributes = f"{{#{label} width=95%}}"
         reference = f" See [@{label}] in prose."
         if label == hidden:
-            attributes = f'{{#{label}\n  width=95% title="Brace }} and **[@{hidden}]**"}}'
+            attributes = (
+                f'{{#{label}\n  width=95% title="Brace }} and **[@{hidden}]**"}}'
+            )
             reference = rf" \{{#literal See [@{visible}] in surrounding prose.}}"
         elif label == visible:
             reference = ""
