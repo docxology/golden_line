@@ -5,6 +5,8 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+import pytest
+
 from golden_line.artifacts import check_artifacts
 from golden_line.figures import (
     BUILD_PROVENANCE,
@@ -351,8 +353,9 @@ def test_embed_in_fenced_code_does_not_satisfy_label(tmp_path: Path) -> None:
     ]
 
 
+@pytest.mark.parametrize("indent", ["", " ", "  ", "   "])
 def test_cross_reference_in_fenced_code_does_not_satisfy_label(
-    tmp_path: Path,
+    tmp_path: Path, indent: str
 ) -> None:
     root = _artifact_root(tmp_path)
     dropped = FIGURES[0][1]
@@ -361,11 +364,27 @@ def test_cross_reference_in_fenced_code_does_not_satisfy_label(
         + ("" if label == dropped else f" see [@{label}]")
         for name, label, *_ in FIGURES
     )
-    body += f"\n\n```\nsee [@{dropped}]\n```\n"
+    body += f"\n\n{indent}```\nsee [@{dropped}]\n{indent}```\n"
     (root / "manuscript" / "00_test.md").write_text(body, encoding="utf-8")
     assert check_artifacts(root) == [
         f"figure label has no prose cross-reference: {dropped}"
     ]
+
+
+def test_prose_after_indented_list_example_satisfies_label(tmp_path: Path) -> None:
+    root = _artifact_root(tmp_path)
+    dropped = FIGURES[0][1]
+    body = " ".join(
+        f"![caption](../output/figures/{name}.png){{#{label} width=95%}}"
+        + ("" if label == dropped else f" see [@{label}]")
+        for name, label, *_ in FIGURES
+    )
+    body += (
+        f"\n\n- Example:\n\n  ```\n  see [@{dropped}]\n  ```\n\n"
+        f"See [@{dropped}] in prose after the example.\n"
+    )
+    (root / "manuscript" / "00_test.md").write_text(body, encoding="utf-8")
+    assert check_artifacts(root) == []
 
 
 def test_label_prefix_does_not_satisfy_prose_cross_reference(

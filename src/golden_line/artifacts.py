@@ -30,7 +30,7 @@ FIGURE_EMBED_RE = re.compile(
     r"(?:\s*\{#(?P<label>[^\s}]+)[^}]*\})?"
 )
 
-_FENCED_CODE = re.compile(r"^(```|~~~).*?^\1", re.MULTILINE | re.DOTALL)
+_FENCED_CODE = re.compile(r"^ {0,3}(```|~~~).*?^ {0,3}\1", re.MULTILINE | re.DOTALL)
 
 
 def _strip_fenced_code(text: str) -> str:

@@ -3,6 +3,8 @@
 
 ## [Unreleased]
 
+- Ignore cross-references inside fenced code blocks whose fence markers have up to three leading spaces, so prose examples cannot satisfy the figure cross-reference gate.
+
 ## [2026.12.29] (planned)
 
 ### Changed
