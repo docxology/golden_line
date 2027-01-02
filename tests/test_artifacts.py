@@ -374,6 +374,9 @@ def test_cross_reference_in_fenced_code_does_not_satisfy_label(
 @pytest.mark.parametrize(
     "example",
     [
+        pytest.param("Example: `[@{hidden}]`", id="inline-code"),
+        pytest.param("    see [@{hidden}]", id="indented-code"),
+        pytest.param("Example <!-- [@{hidden}] --> in prose.", id="inline-comment"),
         pytest.param("  ```\n  see [@{hidden}]\n  ```", id="indented-fence"),
         pytest.param(
             "- Example:\n\n  ```\n  see [@{hidden}]\n  ```", id="closed-list-fence"
@@ -404,7 +407,7 @@ def test_examples_do_not_supply_references_or_hide_surrounding_prose(
     )
     body += (
         f"\n\n{example.format(hidden=hidden)}\n\n"
-        f"See [@{visible}] in prose after the example.\n\n"
+        f"See **[@{visible}]** in prose after the example.\n\n"
         "```\nAnother example with its own fence.\n```\n"
     )
     (root / "manuscript" / "00_test.md").write_text(body, encoding="utf-8")

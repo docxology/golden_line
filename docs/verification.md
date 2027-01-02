@@ -20,3 +20,7 @@ python scripts/gen_api_docs.py --check
 Tests pass and the repository satisfies the required checks of
 `docs/repository-standard.md`. Record exact command output when changing
 results, figures, or manuscript claims.
+
+The artifact gate checks figure embeds separately from prose references. A
+reference in a code span, a code block or an HTML comment does not satisfy
+the prose check.

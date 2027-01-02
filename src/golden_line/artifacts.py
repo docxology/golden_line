@@ -33,19 +33,34 @@ FIGURE_EMBED_RE = re.compile(
 )
 
 
-def _without_markdown_examples(text: str) -> str:
-    """Blank fenced code and block comments without losing source line numbers."""
+def _scan_markdown(text: str) -> tuple[str, str]:
+    """Return Markdown for embed checks and visible prose for cross-references."""
     lines = text.split("\n")
+    prose = []
     for token in MarkdownIt("commonmark").parse(text):
+        if token.type == "inline":
+            visible = []
+            for child in token.children or []:
+                if child.type == "text":
+                    visible.append(child.content)
+                elif child.type in {
+                    "code_inline",
+                    "html_inline",
+                    "image",
+                    "softbreak",
+                    "hardbreak",
+                }:
+                    visible.append(" ")
+            prose.append("".join(visible))
         if token.map and (
-            token.type == "fence"
+            token.type in {"fence", "code_block"}
             or (
                 token.type == "html_block" and token.content.lstrip().startswith("<!--")
             )
         ):
             start, end = token.map
             lines[start:end] = [""] * (end - start)
-    return "\n".join(lines)
+    return "\n".join(lines), "\n".join(prose)
 
 
 def _has_cross_reference(text: str, label: str) -> bool:
@@ -144,13 +159,12 @@ def check_artifacts(project_root: Path | None = None) -> list[str]:
         }
     except (OSError, UnicodeError) as exc:
         return issues + [f"manuscript is unreadable: {exc}"]
-    stripped_texts = {
-        path: _without_markdown_examples(text)
-        for path, text in manuscript_texts.items()
+    scanned_texts = {
+        path: _scan_markdown(text) for path, text in manuscript_texts.items()
     }
-    manuscript_prose = "\n".join(stripped_texts.values())
+    manuscript_prose = "\n".join(prose for _, prose in scanned_texts.values())
     embeds: dict[str, list[tuple[Path, str]]] = {}
-    for source, text in stripped_texts.items():
+    for source, (text, _) in scanned_texts.items():
         for match in FIGURE_EMBED_RE.finditer(text):
             target = match.group(1) or match.group(2)
             label = match.group("label")
